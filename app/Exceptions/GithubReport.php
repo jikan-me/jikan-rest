@@ -5,6 +5,7 @@ namespace App\Exceptions;
 use Composer\InstalledVersions;
 use Illuminate\Http\Request;
 use Predis\Connection\ConnectionException;
+use Predis\Connection\Resource\Exception\StreamInitException;
 
 /**
  * Class GithubReport
@@ -57,7 +58,7 @@ class GithubReport
         if (config('jikan.micro_caching_enabled') && strtolower(config('cache.default')) === 'redis') {
             try {
                 $report->redisRunning = trim(app('redis')->ping()) === 'PONG' ? 'Connected' : 'Disconnected';
-            } catch (ConnectionException $e) {
+            } catch (ConnectionException|StreamInitException $e) {
                 $report->redisRunning = false;
             }
         }

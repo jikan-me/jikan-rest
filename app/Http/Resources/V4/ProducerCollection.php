@@ -3,6 +3,7 @@
 namespace App\Http\Resources\V4;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 use OpenApi\Attributes as OA;
@@ -61,7 +62,7 @@ class ProducerCollection extends ResourceCollection
         ];
     }
 
-    public function withResponse($request, $response)
+    public function withResponse(Request $request, JsonResponse $response)
     {
         $jsonResponse = json_decode($response->getContent(), true);
         unset($jsonResponse['links'],$jsonResponse['meta']);
