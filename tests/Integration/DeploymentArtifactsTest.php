@@ -107,8 +107,7 @@ final class DeploymentArtifactsTest extends TestCase
     {
         $ci = file_get_contents(base_path('.github/workflows/ci.yml'));
         $this->assertStringContainsString('artifact-freshness', $ci);
-        // CI pins an explicit Mongo minor. It runs 7.0, not compose's 8.0: MongoDB 8.0+ refuses
-        // to start on kernel >= 6.19 (SERVER-121912), which GitHub runners now ship.
+        // CI pins an explicit Mongo minor (8.0, same as compose).
         $this->assertMatchesRegularExpression('/image: mongo:\d+\.\d+\b/', $ci, 'CI Mongo must be pinned to a minor version');
         $this->assertFileDoesNotExist(base_path('.github/workflows/tests.yml'), 'legacy tests.yml must stay deleted');
 
