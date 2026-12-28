@@ -376,6 +376,6 @@ jobs:
       - name: Boot a clean edge volume
         run: |
           docker run -d --name edge -p 127.0.0.1:8000:8080 jikan-edge
-          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/up
+          curl --retry 20 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:8000/up
           docker exec edge php artisan jikan:doctor --json
           script/http-smoke
