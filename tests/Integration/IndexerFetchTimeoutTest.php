@@ -48,6 +48,50 @@ final class IndexerFetchTimeoutTest extends TestCase
         config(['app.url' => '/nonexistent-jikan']);
     }
 
+    public function testShardRetriesAreIndependentAndKeepUnattemptedFailures(): void
+    {
+        Storage::put('indexer/harvest_people.json', '[111,222]');
+        $args = ['family' => 'people', '--delay' => 0];
+        foreach ([0, 1] as $shard) {
+            $this->runCapturingEcho('indexer:items', $args + ['--shards' => 2, '--shard' => $shard]);
+        }
+        Storage::assertExists('indexer/indexer_people.shard0.failed');
+        Storage::assertExists('indexer/indexer_people.shard1.failed');
+        Storage::put('indexer/indexer_people.save', '123');
+        $out = $this->runCapturingEcho('indexer:items', $args + ['--failed' => true]);
+        $this->assertStringContainsString('0 indexed; 2 failed', $out);
+        config(['app.url' => Storage::path('fixture')]);
+        Storage::put('fixture/v4/people/111', '{"data":{"mal_id":111}}');
+        Storage::put('fixture/v4/people/222', 'invalid JSON');
+        $this->runCapturingEcho('indexer:items', $args + ['--failed' => true, '--limit' => 1]);
+        $this->assertSame('[]', Storage::get('indexer/indexer_people.shard0.failed'));
+        $this->assertSame('[222]', Storage::get('indexer/indexer_people.shard1.failed'));
+        $this->assertSame('123', Storage::get('indexer/indexer_people.save'));
+        $out = $this->runCapturingEcho('indexer:items', $args + ['--failed' => true, '--shard' => 1, '--shards' => 2]);
+        $this->assertStringContainsString('0 indexed; 1 failed', $out);
+    }
+
+    public function testMissingRetriesNeverStartAFullRun(): void
+    {
+        Storage::put('indexer/harvest_people.json', '[111]');
+        $out = $this->runCapturingEcho('indexer:items', ['family' => 'people', '--failed' => true, '--delay' => 0]);
+        $this->assertSame('', $out);
+        Storage::assertMissing('indexer/indexer_people.failed');
+    }
+
+    public function testHarvestRetriesDrainOnlyAfterOutputsAreSaved(): void
+    {
+        config(['app.url' => Storage::path('fixture')]);
+        Storage::put('indexer/indexer_harvest_anime.shard0.failed', '[111]');
+        Storage::put('indexer/indexer_harvest_anime.shard1.failed', '[222]');
+        Storage::put('fixture/v4/anime/111/characters', '{"data":[{"character":{"mal_id":777}}]}');
+        Storage::put('fixture/v4/anime/111/staff', '{"data":[]}');
+        $this->runCapturingEcho('indexer:harvest', ['--kind' => 'anime', '--failed' => true, '--delay' => 0]);
+        $this->assertSame('[777]', Storage::get('indexer/harvest_character.json'));
+        $this->assertSame('[]', Storage::get('indexer/indexer_harvest_anime.shard0.failed'));
+        $this->assertSame('[222]', Storage::get('indexer/indexer_harvest_anime.shard1.failed'));
+    }
+
     public function testItemsIndexerRecordsUnreachableFetchesAsFailures(): void
     {
         Storage::put('indexer/indexer_anime.failed', json_encode([101, 102]));
