@@ -4,6 +4,7 @@ namespace Tests\Integration;
 
 use App\Anime;
 use App\Testing\SyntheticMongoDbTransaction;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 final class EngineParityTest extends TestCase
@@ -30,5 +31,25 @@ final class EngineParityTest extends TestCase
         $this->getJson($path)->assertJsonCount(3, 'data');
         $this->getJson($path.'&genres=1,2&min_score=7')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.mal_id', 88002);
         $this->getJson($path.'&genres_exclude=2')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.mal_id', 88003);
+    }
+
+    public function testGenerationSwitchAndRollback(): void
+    {
+        if (!in_array(config('scout.driver'), ['typesense', 'meilisearch'], true)) {
+            $this->markTestSkipped('External engine job');
+        }
+        $model = new Anime;
+        $original = $model->searchableAs();
+        $row = Anime::factory()->createOne(['mal_id' => 88009, 'title' => 'RollbackFixture']);
+        $row->searchable();
+        try {
+            $this->artisan('search:reconcile anime --apply --rebuild')->assertSuccessful();
+            $this->assertNotSame($original, $model->searchableAs());
+            $this->artisan('search:reconcile anime')->assertSuccessful();
+            $this->artisan('search:reconcile anime --apply --rollback')->assertSuccessful();
+            $this->assertSame($original, $model->searchableAs());
+        } finally {
+            File::delete($model->generationFile());
+        }
     }
 }
