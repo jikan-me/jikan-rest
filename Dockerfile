@@ -124,3 +124,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
     CMD wget -q -O /dev/null http://127.0.0.1:8080/up || exit 1
 
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
+FROM app AS standard
+USER root
+RUN apk add --no-cache libpq && apk add --no-cache --virtual .pgsql-build $PHPIZE_DEPS postgresql-dev && docker-php-ext-install pdo_pgsql && apk del .pgsql-build
+USER jikanapi:jikanapi

@@ -4,9 +4,9 @@
 
 namespace Tests\Integration;
 
+use App\Storage\DocumentStore;
 use App\Testing\ScoutFlush;
 use App\Testing\SyntheticMongoDbTransaction;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class WatchControllerTest extends TestCase
@@ -52,7 +52,7 @@ class WatchControllerTest extends TestCase
                 'region_locked' => false,
             ],
         ]);
-        DB::table('watch')->insert($document);
+        app(DocumentStore::class)->query('watch')->insert($document);
         $this->get('/v4/watch/episodes')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -130,7 +130,7 @@ class WatchControllerTest extends TestCase
                 'region_locked' => false,
             ],
         ]);
-        DB::table('watch')->insert($document);
+        app(DocumentStore::class)->query('watch')->insert($document);
 
         $this->get('/v4/watch/episodes/popular')
             ->assertStatus(200)
@@ -207,7 +207,7 @@ class WatchControllerTest extends TestCase
                 ],
             ],
         ]);
-        DB::table('watch')->insert($document);
+        app(DocumentStore::class)->query('watch')->insert($document);
 
         $this->get('/v4/watch/promos')
             ->assertStatus(200)
@@ -289,7 +289,7 @@ class WatchControllerTest extends TestCase
                 ],
             ],
         ]);
-        DB::table('watch')->insert($document);
+        app(DocumentStore::class)->query('watch')->insert($document);
 
         $this->get('/v4/watch/promos/popular')
             ->assertStatus(200)

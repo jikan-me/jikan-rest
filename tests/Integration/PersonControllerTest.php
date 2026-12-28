@@ -5,9 +5,9 @@
 namespace Tests\Integration;
 
 use App\Person;
+use App\Storage\DocumentStore;
 use App\Testing\ScoutFlush;
 use App\Testing\SyntheticMongoDbTransaction;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class PersonControllerTest extends TestCase
@@ -239,7 +239,7 @@ class PersonControllerTest extends TestCase
                 ],
             ],
         ]);
-        DB::table('people_pictures')->insert($document);
+        app(DocumentStore::class)->query('people_pictures')->insert($document);
         $this->get('/v4/people/1/pictures')
             ->assertStatus(200)
             ->assertJsonStructure([

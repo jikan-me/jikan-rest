@@ -4,9 +4,9 @@ namespace Tests\Integration;
 
 use App\Anime;
 use App\Producers;
+use App\Storage\DocumentStore;
 use App\Testing\ScoutFlush;
 use App\Testing\SyntheticMongoDbTransaction;
-use Illuminate\Support\Facades\DB;
 use MongoDB\BSON\UTCDateTime;
 use Tests\TestCase;
 
@@ -46,7 +46,7 @@ final class TypesenseSearchEndpointTest extends TestCase
     public function test_search_returns_mongo_hydrated_results_via_typesense(): void
     {
         foreach (self::SEED as $item) {
-            DB::table('producers')->insert(array_merge($item, [
+            app(DocumentStore::class)->query('producers')->insert(array_merge($item, [
                 'createdAt' => new UTCDateTime,
                 'modifiedAt' => new UTCDateTime,
             ]));

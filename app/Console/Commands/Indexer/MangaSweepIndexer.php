@@ -3,8 +3,8 @@
 namespace App\Console\Commands\Indexer;
 
 use App\Exceptions\Console\FileNotFoundException;
+use App\Storage\DocumentStore;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -52,7 +52,7 @@ class MangaSweepIndexer extends Command
         $malIds = array_fill_keys($this->fetchMalIds(), null);
 
         echo "Loading MAL IDs from local DB\n";
-        $results = DB::table('manga')->select('mal_id', '_id')->get();
+        $results = app(DocumentStore::class)->query('manga')->select('mal_id', '_id')->get();
 
         echo "Compare MAL IDs\n";
         $remove = [];
@@ -64,7 +64,7 @@ class MangaSweepIndexer extends Command
         }
 
         echo "Delete removed MAL IDs\n";
-        DB::table('manga')->whereIn('_id', $remove)->delete();
+        app(DocumentStore::class)->query('manga')->whereIn('_id', $remove)->delete();
     }
 
     /**

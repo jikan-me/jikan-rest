@@ -29,6 +29,15 @@ trait SyntheticMongoDbTransaction
         $database = env('DB_DATABASE', 'jikan_tests');
         $testDatabase = $database === 'jikan' ? 'jikan_tests' : $database;
 
+        if (config('database.default') !== 'mongodb') {
+            $sql = DB::connection();
+            if (!str_starts_with(basename($sql->getDatabaseName()), 'jikan_tests')) {
+                throw new \RuntimeException('SQL tests require a dedicated jikan_tests database');
+            }
+            $sql->table('jikan_documents')->delete();
+
+            return;
+        }
         $connection = DB::connection('mongodb');
         $resolvedDatabase = $connection->getDatabase()->getDatabaseName();
 

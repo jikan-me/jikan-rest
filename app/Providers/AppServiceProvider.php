@@ -49,6 +49,7 @@ use App\Services\TypesenseCollectionDescriptor;
 use App\Services\TypeSenseScoutSearchService;
 use App\Storage\DocumentStore;
 use App\Storage\MongoStore;
+use App\Storage\SqlStore;
 use App\Support\CacheOptions;
 use App\Support\DefaultMediator;
 use App\Support\JikanConfig;
@@ -61,6 +62,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Jikan\MyAnimeList\MalClient;
@@ -121,7 +123,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(DocumentStore::class, MongoStore::class);
+        $this->app->singleton(DocumentStore::class, fn () => config('database.default') === 'mongodb' ? new MongoStore : new SqlStore(DB::connection()));
         $this->registerSentry();
 
         // Custom exception handler (JSON rendering lives in App\Exceptions\Handler).

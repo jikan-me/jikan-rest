@@ -12,7 +12,7 @@ final class OperationsTest extends TestCase
 {
     public function testDoctorChecksRequiredSettingsWithoutLeakingSecrets(): void
     {
-        config(['app.key' => str_repeat('x', 32), 'jikan.db_port' => 27017, 'scout.driver' => 'null']);
+        config(['database.default' => 'mongodb', 'app.key' => str_repeat('x', 32), 'jikan.db_port' => 27017, 'scout.driver' => 'null']);
         $this->artisan('jikan:doctor --config-only --json')->assertSuccessful();
         config(['app.key' => 'secret-value', 'jikan.db_port' => 70000]);
         $this->assertSame(1, Artisan::call('jikan:doctor --config-only --json'));

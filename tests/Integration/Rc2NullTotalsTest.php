@@ -4,9 +4,9 @@
 
 namespace Tests\Integration;
 
+use App\Storage\DocumentStore;
 use App\Testing\SyntheticMongoDbTransaction;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -30,7 +30,7 @@ final class Rc2NullTotalsTest extends TestCase
             'user' => self::USER, 'score' => null, 'status' => 'Watching',
             'episodes_seen' => 5, 'episodes_total' => null, 'date' => '2023-01-31T22:34:00+00:00',
         ]]);
-        DB::table('anime_userupdates')->insert($doc);
+        app(DocumentStore::class)->query('anime_userupdates')->insert($doc);
 
         $this->get('/v4/anime/21/userupdates')
             ->assertStatus(200)
@@ -46,7 +46,7 @@ final class Rc2NullTotalsTest extends TestCase
             'volumes_read' => 3, 'volumes_total' => null,
             'chapters_read' => null, 'chapters_total' => null, 'date' => '2023-01-31T22:34:00+00:00',
         ]]);
-        DB::table('manga_userupdates')->insert($doc);
+        app(DocumentStore::class)->query('manga_userupdates')->insert($doc);
 
         $response = $this->get('/v4/manga/2/userupdates')->assertStatus(200);
         $row = $response->json('data.0');
@@ -65,7 +65,7 @@ final class Rc2NullTotalsTest extends TestCase
             'forum_url' => 'https://myanimelist.net/forum/?topicid=1', 'images' => ['jpg' => ['image_url' => null]],
             'comments' => 2, 'excerpt' => 'x',
         ]], false, 3);
-        DB::table('anime_news')->insert($doc);
+        app(DocumentStore::class)->query('anime_news')->insert($doc);
 
         $this->get('/v4/anime/21/news')
             ->assertStatus(200)

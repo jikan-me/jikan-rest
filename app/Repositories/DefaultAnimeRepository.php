@@ -144,6 +144,37 @@ final class DefaultAnimeRepository extends DatabaseRepository implements AnimeRe
     ): EloquentBuilder {
         $queryable = $this->queryable(true);
 
+        if (config('database.default') !== 'mongodb') {
+            $end = (clone $to)->modify('last day of this month')->toAtomString();
+            if ($type) {
+                $queryable->where('type', $type->label);
+            }
+
+            return $queryable->where(function ($group) use ($from, $end, $premiered, $includeContinuingItems) {
+                $group->where(function ($q) use ($from, $end, $premiered) {
+                    $q->where('aired.from', '>=', $from->toAtomString())->where('aired.from', '<=', $end)->where('aired.string', '!=', "{$from->year} to ?");
+                    if ($premiered !== null) {
+                        $q->whereNull('premiered');
+                    }
+                });
+                if ($premiered !== null) {
+                    $group->orWhere('premiered', $premiered);
+                    if ($includeContinuingItems) {
+                        $group->orWhere(function ($q) use ($from) {
+                            $q->where('airing', true)->where('aired.from', '<=', $from->toAtomString())->where(function ($dates) use ($from) {
+                                $dates->where('aired.to', '>=', $from->toAtomString())->orWhere(function ($open) use ($from) {
+                                    $open->whereNull('aired.to')->where(function ($episodes) use ($from) {
+                                        $episodes->whereNull('episodes')->orWhere(function ($long) use ($from) {
+                                            $long->where('episodes', '>=', 14)->where('aired.from', '>=', $from->copy()->startOfMonth()->subMonths(3)->toAtomString())->where('aired.from', '<', $from->copy()->startOfMonth()->toAtomString());
+                                        });
+                                    });
+                                });
+                            });
+                        });
+                    }
+                }
+            });
+        }
         $airedFilter = ['aired.from' => [
             '$gte' => $from->toAtomString(),
             '$lte' => (clone $to)->modify('last day of this month')->toAtomString(),

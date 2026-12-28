@@ -5,9 +5,9 @@
 namespace Tests\Integration;
 
 use App\Anime;
+use App\Storage\DocumentStore;
 use App\Testing\ScoutFlush;
 use App\Testing\SyntheticMongoDbTransaction;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class AnimeControllerTest extends TestCase
@@ -240,7 +240,7 @@ class AnimeControllerTest extends TestCase
 
     public function testEpisodesOne()
     {
-        DB::table('anime_episodes')->insert(
+        app(DocumentStore::class)->query('anime_episodes')->insert(
             $this->dummyResultsDocument('/v4/anime/1/episodes', 'anime', [
                 $this->dummyEpisode(),
             ])
@@ -271,7 +271,7 @@ class AnimeControllerTest extends TestCase
 
     public function testEpisodesTwo()
     {
-        DB::table('anime_episodes')->insert(
+        app(DocumentStore::class)->query('anime_episodes')->insert(
             $this->dummyResultsDocument(
                 '/v4/anime/21/episodes?page=2',
                 'anime',
@@ -318,7 +318,7 @@ class AnimeControllerTest extends TestCase
             'recap' => false,
             'synopsis' => 'The series begins with an attack',
         ]);
-        DB::table('anime_episode')->insert($document);
+        app(DocumentStore::class)->query('anime_episode')->insert($document);
         $this->get('/v4/anime/21/episodes/1')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -356,7 +356,7 @@ class AnimeControllerTest extends TestCase
             'comments' => 0,
             'excerpt' => 'Here are the North American anime & manga releases for September Week 1: September 1 - 7 Anime Releases Africa no Salaryman (TV) (Africa Salaryman) Complete Coll...',
         ]]);
-        DB::table('anime_news')->insert($document);
+        app(DocumentStore::class)->query('anime_news')->insert($document);
         $this->get('/v4/anime/1/news')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -404,7 +404,7 @@ class AnimeControllerTest extends TestCase
             ]],
             'pictures'
         );
-        DB::table('anime_pictures')->insert($document);
+        app(DocumentStore::class)->query('anime_pictures')->insert($document);
         $this->get('/v4/anime/1/pictures')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -484,7 +484,7 @@ class AnimeControllerTest extends TestCase
                 ],
             ]
         );
-        DB::table('anime_videos')->insert($document);
+        app(DocumentStore::class)->query('anime_videos')->insert($document);
         $this->get('/v4/anime/1/videos')
             ->assertStatus(200)
             ->assertJsonStructure(['data' => [
@@ -566,7 +566,7 @@ class AnimeControllerTest extends TestCase
                 ],
             ]
         );
-        DB::table('anime_stats')->insert($document);
+        app(DocumentStore::class)->query('anime_stats')->insert($document);
         $this->get('/v4/anime/21/statistics')
             ->assertStatus(200)
             ->assertJsonStructure(['data' => [
@@ -605,7 +605,7 @@ class AnimeControllerTest extends TestCase
                 ],
             ],
         ], 'topics');
-        DB::table('anime_forum')->insert($document);
+        app(DocumentStore::class)->query('anime_forum')->insert($document);
         $this->get('/v4/anime/1/forum')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -632,7 +632,7 @@ class AnimeControllerTest extends TestCase
     public function testMoreInfo()
     {
         $document = $this->dummyScraperResultDocument('/v4/anime/1/moreinfo', 'anime', ['moreinfo' => 'asd']);
-        DB::table('anime_moreinfo')->insert($document);
+        app(DocumentStore::class)->query('anime_moreinfo')->insert($document);
         $this->get('/v4/anime/1/moreinfo')
             ->assertStatus(200)
             ->assertJsonStructure(['data' => [
@@ -680,7 +680,7 @@ class AnimeControllerTest extends TestCase
                 ],
             ],
         ]);
-        DB::table('anime_reviews')->insert($document);
+        app(DocumentStore::class)->query('anime_reviews')->insert($document);
         $this->get('/v4/anime/1/reviews')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -758,7 +758,7 @@ class AnimeControllerTest extends TestCase
                 ],
             ],
         ]);
-        DB::table('anime_recommendations')->insert($document);
+        app(DocumentStore::class)->query('anime_recommendations')->insert($document);
         $this->get('/v4/anime/1/recommendations')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -811,7 +811,7 @@ class AnimeControllerTest extends TestCase
                 'date' => '2023-01-31T22:34:00+00:00',
             ],
         ]);
-        DB::table('anime_userupdates')->insert($document);
+        app(DocumentStore::class)->query('anime_userupdates')->insert($document);
         $this->get('/v4/anime/1/userupdates')
             ->assertStatus(200)
             ->assertJsonStructure([

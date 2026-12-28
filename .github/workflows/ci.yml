@@ -295,3 +295,74 @@ jobs:
         with:
           files: coverage.xml
           fail_ci_if_error: false
+
+  sql:
+    runs-on: ubuntu-latest
+    name: PHP ${{ matrix.php }} · ${{ matrix.store }}
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4']
+        store: [pgsql]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: jikan_fixture
+          POSTGRES_DB: jikan_tests_sql
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+      mongodb:
+        image: mongo:8.0   # needs 8.0.37+ on GitHub runners' kernels (SERVER-121912, SERVER-131779)
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DB_CONNECTION: ${{ matrix.store }}
+      PG_DATABASE: jikan_tests_sql
+      PG_PASSWORD: jikan_fixture
+      APP_ENV: testing
+      APP_DEBUG: "true"
+      APP_KEY: base64:Y2kY4Q0VwrVnlA+iihSWX9ZUlpHew19c9XMzCVMUn4A=
+      APP_URL: http://localhost:8080
+      LOG_CHANNEL: stack
+      LOG_LEVEL: warning
+      # Test DB is isolated from the production 'jikan' database.
+      DB_HOST: 127.0.0.1
+      DB_PORT: 27017
+      DB_DATABASE: jikan_tests
+      DB_USERNAME: ""
+      DB_PASSWORD: ""
+      # In-memory cache (per-process is fine for tests).
+      CACHE_DRIVER: array
+      QUEUE_CONNECTION: sync
+      CACHE_DEFAULT_EXPIRE: 86400
+      CACHE_USER_EXPIRE: 300
+      CACHE_USERLIST_EXPIRE: 3600
+      CACHE_SEARCH_EXPIRE: 432000
+      CACHE_MAGAZINE_EXPIRE: 432000
+      MAX_RESULTS_PER_PAGE: 25
+      # SCOUT_DRIVER intentionally unset: tests exercise the Mongo "$text"
+      # fallback (the local default), not the Typesense engine.
+      GITHUB_REPORTING: "false"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          # swoole: OctaneBootSmokeTest boots the real Octane server (it skips without it).
+          extensions: pdo_pgsql,curl,intl,mbstring,mongodb-stable,opcache,sockets,pcntl,redis,brotli,swoole
+          coverage: none
+          tools: composer
+
+      - run: composer install --no-interaction --no-scripts --prefer-dist --ignore-platform-req=php
+      - run: php artisan jikan:prepare-store
+      - run: php artisan jikan:doctor --json
+      - run: vendor/bin/phpunit --no-coverage

@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Storage\DocumentStore;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
 
 class SearchBenchmark extends Command
@@ -21,7 +21,7 @@ class SearchBenchmark extends Command
     public function handle(): int
     {
         if ($this->option('when-ready')) {
-            $count = (int) DB::table('anime')->count();
+            $count = (int) app(DocumentStore::class)->query('anime')->count();
             $threshold = (int) $this->option('threshold');
 
             if ($count < $threshold) {

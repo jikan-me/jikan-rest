@@ -5,6 +5,7 @@
 namespace Tests;
 
 use App\Exceptions\CustomTestException;
+use App\Storage\DocumentStore;
 use App\Testing\Concerns\MakesHttpRequestsEx;
 use App\Testing\TestExceptionsHandler;
 use Faker\Factory as FakerFactory;
@@ -16,7 +17,6 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Testing\TestResponse;
 use Jikan\MyAnimeList\MalClient;
@@ -58,7 +58,7 @@ abstract class TestCase extends BaseTestCase
 
     protected function givenDummyCharactersStaffData($uri, $mediaType)
     {
-        DB::table($mediaType === 'anime' ? $mediaType.'_characters_staff' : $mediaType.'_characters')->insert([
+        app(DocumentStore::class)->query($mediaType === 'anime' ? $mediaType.'_characters_staff' : $mediaType.'_characters')->insert([
             'createdAt' => new UTCDateTime,
             'modifiedAt' => new UTCDateTime,
             'request_hash' => "request:$mediaType:".sha1($uri),
