@@ -69,7 +69,6 @@ class TypeSenseScoutSearchService implements ScoutSearchService
             $options['drop_tokens_threshold'] = $this->jikanConfig->dropTokensThreshold();
             $options['typo_tokens_threshold'] = $this->jikanConfig->typoTokensThreshold();
             $options['enable_highlight_v1'] = 'false';
-            $options['infix'] = 'fallback';
             $options['prioritize_exact_match'] = 'true';
             // prevent `Could not parse the filter query: unbalanced `&&` operands.` error
             // this adds support for typesense v0.24.1
@@ -94,6 +93,15 @@ class TypeSenseScoutSearchService implements ScoutSearchService
 
             if ($suppressExactId) {
                 $options = $this->withoutExactIdField($options);
+            }
+
+            if ($modelInstance instanceof JikanApiSearchableModel && !isset($options['infix'])) {
+                // Typesense rejects infix fallback on fields without an infix index (e.g. mal_id_text).
+                $infix = array_column($modelInstance->getCollectionSchema()['fields'], 'infix', 'name');
+                $options['infix'] = implode(',', array_map(
+                    static fn (string $field): string => !empty($infix[$field]) ? 'fallback' : 'off',
+                    explode(',', $options['query_by'])
+                ));
             }
 
             try {
