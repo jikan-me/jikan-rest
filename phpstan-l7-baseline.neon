@@ -19,18 +19,6 @@ parameters:
 			path: app/Console/Commands/Indexer/AnimeIndexer.php
 
 		-
-			message: '#^Cannot access offset ''_id'' on stdClass\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Console/Commands/Indexer/AnimeSweepIndexer.php
-
-		-
-			message: '#^Cannot access offset ''mal_id'' on stdClass\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Console/Commands/Indexer/AnimeSweepIndexer.php
-
-		-
 			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
 			identifier: argument.type
 			count: 1
@@ -59,18 +47,6 @@ parameters:
 			identifier: argument.type
 			count: 3
 			path: app/Console/Commands/Indexer/MangaIndexer.php
-
-		-
-			message: '#^Cannot access offset ''_id'' on stdClass\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Console/Commands/Indexer/MangaSweepIndexer.php
-
-		-
-			message: '#^Cannot access offset ''mal_id'' on stdClass\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Console/Commands/Indexer/MangaSweepIndexer.php
 
 		-
 			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'

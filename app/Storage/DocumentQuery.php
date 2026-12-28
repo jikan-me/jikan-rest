@@ -153,7 +153,15 @@ final class DocumentQuery extends Builder
         $copy->columns = null;
         $copy->select('payload');
 
-        return collect($copy->runSelect())->map(fn ($row) => (object) SqlStore::decode($row->payload))->values();
+        return collect($copy->runSelect())->map(function ($row) {
+            $document = SqlStore::decode($row->payload);
+            if (isset($document['_id']) && !isset($document['id'])) {
+                $document['id'] = $document['_id'];
+                unset($document['_id']);
+            }
+
+            return (object) $document;
+        })->values();
     }
 
     public function count($columns = '*')
