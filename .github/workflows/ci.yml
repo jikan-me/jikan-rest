@@ -84,7 +84,7 @@ jobs:
         run: composer audit --locked --abandoned=report
 
       - name: Install dependencies
-        # Lock is resolved against config.platform = 8.4.27; --ignore-platform-req=php
+        # Lock is resolved against config.platform = 8.4.29; --ignore-platform-req=php
         # lets a runner with an older 8.4 patch release install the identical lock.
         run: |
           composer install --no-interaction --no-progress --no-scripts --prefer-dist --ignore-platform-req=php
