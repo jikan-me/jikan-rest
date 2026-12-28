@@ -18,9 +18,14 @@ final class SelectFields
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $raw = trim((string) $request->query('fields', ''));
-        if ($raw === '') {
+        if (!$request->query->has('fields')) {
             return $next($request);
+        }
+
+        $raw = $request->query('fields');
+        $requested = is_string($raw) ? array_unique(array_map('trim', explode(',', $raw))) : [];
+        if ($requested === [] || in_array('', $requested, true)) {
+            throw ValidationException::withMessages(['fields' => 'Provide a comma-separated list of field names.']);
         }
 
         /** @var Response $response */
@@ -35,7 +40,6 @@ final class SelectFields
             return $response;
         }
 
-        $requested = array_values(array_unique(array_filter(array_map('trim', explode(',', $raw)))));
         $available = $this->availableKeys($payload['data']);
 
         // On an empty result the response has no shape to inspect; fall back to

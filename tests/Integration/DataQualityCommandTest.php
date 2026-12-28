@@ -29,6 +29,23 @@ final class DataQualityCommandTest extends TestCase
         $this->assertContains('duplicates:anime.mal_id', $checks);
     }
 
+    public function test_duplicate_totals_detect_growth_past_the_sample_limit(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'dq-count-');
+        try {
+            $options = ['--limit' => 1, '--json' => true];
+            Anime::factory(2)->create(['mal_id' => 101]);
+            $this->assertSame(0, Artisan::call('jikan:data-quality', $options + ['--write-baseline' => $path]));
+            Anime::factory(2)->create(['mal_id' => 102]);
+            $this->assertSame(1, Artisan::call('jikan:data-quality', $options + ['--baseline' => $path]));
+            $check = collect(json_decode(Artisan::output(), true))->firstWhere('check', 'duplicates:anime.mal_id');
+            $this->assertSame(2, $check['count']);
+            $this->assertSame([101], $check['sample']);
+        } finally {
+            unlink($path);
+        }
+    }
+
     public function test_broken_references_are_reported(): void
     {
         Anime::factory()->createOne([

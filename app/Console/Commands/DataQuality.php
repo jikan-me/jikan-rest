@@ -136,14 +136,18 @@ class DataQuality extends Command
         $duplicates = $collection->aggregate([
             ['$group' => ['_id' => '$mal_id', 'count' => ['$sum' => 1]]],
             ['$match' => ['count' => ['$gt' => 1]]],
-            ['$limit' => $limit],
-        ])->toArray();
+            ['$facet' => [
+                'total' => [['$count' => 'groups']],
+                'sample' => [['$sort' => ['_id' => 1]], ['$limit' => $limit]],
+            ]],
+        ])->toArray()[0];
 
-        if ($duplicates !== []) {
+        $count = (int) ($duplicates['total'][0]['groups'] ?? 0);
+        if ($count > 0) {
             $this->issues[] = [
                 'check' => "duplicates:{$collectionName}.mal_id",
-                'count' => count($duplicates),
-                'sample' => array_map(fn ($row) => (int) $row['_id'], $duplicates),
+                'count' => $count,
+                'sample' => array_map(fn ($row) => (int) $row['_id'], (array) $duplicates['sample']),
             ];
         }
     }
