@@ -55,12 +55,6 @@ parameters:
 			path: app/Console/Commands/Indexer/AnimeSweepIndexer.php
 
 		-
-			message: '#^Parameter \#2 \$contents of static method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:put\(\) expects Illuminate\\Http\\File\|Illuminate\\Http\\UploadedFile\|Psr\\Http\\Message\\StreamInterface\|resource\|string, string\|false given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Console/Commands/Indexer/HarvestIndexer.php
-
-		-
 			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
 			identifier: argument.type
 			count: 2
@@ -83,12 +77,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Console/Commands/Indexer/IndexerStatus.php
-
-		-
-			message: '#^Parameter \#2 \$contents of static method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:put\(\) expects Illuminate\\Http\\File\|Illuminate\\Http\\UploadedFile\|Psr\\Http\\Message\\StreamInterface\|resource\|string, string\|false given\.$#'
-			identifier: argument.type
-			count: 3
-			path: app/Console/Commands/Indexer/ItemsIndexer.php
 
 		-
 			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'

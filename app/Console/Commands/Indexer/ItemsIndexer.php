@@ -178,7 +178,7 @@ class ItemsIndexer extends Command
         $ids = $decoded['ids'] ?? array_merge($decoded['sfw'] ?? [], $decoded['nsfw'] ?? []);
         $ids = array_values(array_unique(array_map('intval', (array) $ids)));
         sort($ids, SORT_NUMERIC);
-        Storage::put("indexer/{$key}_mal_id.json", json_encode($ids));
+        Storage::put("indexer/{$key}_mal_id.json", json_encode($ids, JSON_THROW_ON_ERROR));
 
         return $ids;
     }
