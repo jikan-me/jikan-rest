@@ -303,7 +303,7 @@ jobs:
       fail-fast: false
       matrix:
         php: ['8.4']
-        store: [pgsql]
+        store: [pgsql, sqlite]
     services:
       postgres:
         image: postgres:16-alpine
@@ -323,6 +323,7 @@ jobs:
           --health-retries 5
     env:
       DB_CONNECTION: ${{ matrix.store }}
+      SQLITE_PATH: /tmp/jikan_tests_ci.sqlite
       PG_DATABASE: jikan_tests_sql
       PG_PASSWORD: jikan_fixture
       APP_ENV: testing
@@ -358,7 +359,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           # swoole: OctaneBootSmokeTest boots the real Octane server (it skips without it).
-          extensions: pdo_pgsql,curl,intl,mbstring,mongodb-stable,opcache,sockets,pcntl,redis,brotli,swoole
+          extensions: pdo_sqlite,pdo_pgsql,curl,intl,mbstring,mongodb-stable,opcache,sockets,pcntl,redis,brotli,swoole
           coverage: none
           tools: composer
 
@@ -366,3 +367,15 @@ jobs:
       - run: php artisan jikan:prepare-store
       - run: php artisan jikan:doctor --json
       - run: vendor/bin/phpunit --no-coverage
+
+  edge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target edge -t jikan-edge .
+      - name: Boot a clean edge volume
+        run: |
+          docker run -d --name edge -p 127.0.0.1:8000:8080 jikan-edge
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/up
+          docker exec edge php artisan jikan:doctor --json
+          script/http-smoke

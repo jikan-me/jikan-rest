@@ -28,7 +28,7 @@ final class Readiness
         if (!extension_loaded('mongodb')) {
             $keys[] = 'ext-mongodb';
         }
-        if (in_array(config('database.default'), ['pgsql'], true)) {
+        if (in_array(config('database.default'), ['pgsql', 'sqlite'], true)) {
             try {
                 $db = DB::connection();
                 CatalogueSchema::check($db);

@@ -19,3 +19,16 @@ Use QUEUE_CONNECTION=sync or database. Back up with pg_dump -Fc and restore
 with pg_restore into a separate empty database before switching the app.
 Retain ext-mongodb for the shared Eloquent and BSON serialization layer.
 No MongoDB server is needed for normal SQL reads or writes.
+
+## Edge
+
+Use SQLite 3.45+ with FTS5, pdo_sqlite, DB_CONNECTION=sqlite, an absolute
+SQLITE_PATH on a writable local disk, SCOUT_DRIVER=none and QUEUE_CONNECTION=sync.
+The preparation command creates the file and FTS5 synchronization triggers.
+Run one worker. WAL and a 10-second busy timeout allow reads during writes.
+Use SQLite's online backup facility when the database is open.
+
+Build with docker build --target edge -t jikan-edge . and mount a persistent
+volume at /data. The default worker can scrape uncached IDs. No separate
+database or search daemon is needed. Use Standard for multiple writers or
+external search. Edge omits Composer, Git and the scheduler from its runtime.

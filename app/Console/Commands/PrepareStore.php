@@ -14,10 +14,16 @@ final class PrepareStore extends Command
 
     public function handle(): int
     {
-        if (!in_array(config('database.default'), ['pgsql'], true)) {
+        if (!in_array(config('database.default'), ['pgsql', 'sqlite'], true)) {
             $this->error('Choose a supported SQL connection.');
 
             return 1;
+        }
+        if (config('database.default') === 'sqlite') {
+            $path = config('database.connections.sqlite.database');
+            if (!file_exists($path) && $path !== ':memory:' && !touch($path)) {
+                throw new \RuntimeException('SQLite path is not writable');
+            }
         }
         CatalogueSchema::install(DB::connection());
         $this->info('Catalogue ready');

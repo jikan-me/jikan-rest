@@ -15,7 +15,7 @@ return [
     |
     */
 
-    'driver' => env('SCOUT_DRIVER', 'null') ?? 'null',
+    'driver' => env('SCOUT_DRIVER') === 'none' ? 'null' : (env('SCOUT_DRIVER', 'null') ?? 'null'),
 
     /*
     |--------------------------------------------------------------------------

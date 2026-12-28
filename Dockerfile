@@ -124,6 +124,18 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
     CMD wget -q -O /dev/null http://127.0.0.1:8080/up || exit 1
 
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
+FROM php:8.4.27-cli-alpine AS edge
+RUN apk add --no-cache brotli-libs libstdc++ ca-certificates && addgroup -g 10001 jikanapi && adduser -D -H -G jikanapi -u 10001 jikanapi && mkdir /data && chown jikanapi /data
+COPY --from=app /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
+COPY --from=app /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
+COPY --from=app --chown=jikanapi:jikanapi /app /app
+WORKDIR /app
+USER jikanapi
+ENV DB_CONNECTION=sqlite SQLITE_PATH=/data/jikan.sqlite QUEUE_CONNECTION=sync OCTANE_WORKERS=1 SCOUT_DRIVER=none REQUEST_LOG_JSON=true LOG_CHANNEL=json JSON_LOG_STREAM=php://stderr
+EXPOSE 8080
+HEALTHCHECK CMD wget -q -O /dev/null http://127.0.0.1:8080/up || exit 1
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
+
 FROM app AS standard
 USER root
 RUN apk add --no-cache libpq && apk add --no-cache --virtual .pgsql-build $PHPIZE_DEPS postgresql-dev && docker-php-ext-install pdo_pgsql && apk del .pgsql-build

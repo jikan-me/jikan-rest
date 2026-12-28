@@ -56,6 +56,15 @@ final class DocumentQuery extends Builder
         }
         // Only identifier segments passing the grammar above enter SQL.
 
+        if (!$this->store()->pg()) {
+            if ($name === 'score') {
+                return "CAST(json_extract(payload,'$.score') AS REAL)";
+            }
+            $safe = $name;
+            /** @var non-falsy-string&literal-string $safe */
+
+            return "json_extract(payload,'$.$safe')";
+        }
         $path = str_replace('.', ',', $name);
         /** @var literal-string $path */
         $sql = "(payload::jsonb #>> '{".$path."}')";
@@ -79,19 +88,19 @@ final class DocumentQuery extends Builder
             $root = explode('.', $column)[0];
             $this->field($root);
             /** @var literal-string $root */
-            $sql = "EXISTS (SELECT 1 FROM jsonb_array_elements(COALESCE(NULLIF(payload::jsonb->'$root','null'::jsonb),'[]'::jsonb)) j WHERE j->>'mal_id'=?)";
+            $sql = !$this->store()->pg() ? "EXISTS (SELECT 1 FROM json_each(payload,'$.$root') j WHERE CAST(json_extract(j.value,'$.mal_id') AS TEXT)=?)" : "EXISTS (SELECT 1 FROM jsonb_array_elements(COALESCE(NULLIF(payload::jsonb->'$root','null'::jsonb),'[]'::jsonb)) j WHERE j->>'mal_id'=?)";
 
             return $this->whereRaw((in_array($operator, ['!=', '<>'], true) ? 'NOT ' : '').$sql, [(string) $value], $boolean);
         }
         $expr = $this->field($column);
-        if (is_bool($value)) {
+        if (is_bool($value) && $this->store()->pg()) {
             $value = $value ? 'true' : 'false';
         }
         if (in_array($operator, ['!=', '<>'], true) && $value !== null) {
             return $this->whereRaw("($expr IS NULL OR $expr <> ?)", [$value], $boolean);
         }
         if (strtolower((string) $operator) === 'like') {
-            $operator = 'ilike';
+            $operator = $this->store()->pg() ? 'ilike' : 'like';
         }
 
         return parent::where(new Expression($expr), $operator, $value, $boolean);
@@ -127,6 +136,11 @@ final class DocumentQuery extends Builder
 
     public function textSearch(string $terms): static
     {
+        if (!$this->store()->pg()) {
+            $phrase = '"'.str_replace('"', '""', $terms).'"';
+
+            return $this->whereRaw('rowid IN (SELECT rowid FROM jikan_fts WHERE jikan_fts MATCH ?)', [$phrase]);
+        }
         $ts = "to_tsvector('simple',terms)";
         $q = "websearch_to_tsquery('simple',?)";
 

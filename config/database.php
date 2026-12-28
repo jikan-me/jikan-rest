@@ -12,6 +12,7 @@ return [
     'default' => env('DB_CONNECTION', 'mongodb'),
 
     'connections' => [
+        'sqlite' => ['driver' => 'sqlite', 'database' => env('SQLITE_PATH', database_path('catalogue.sqlite')), 'foreign_key_constraints' => true, 'busy_timeout' => 10000, 'journal_mode' => 'WAL', 'transaction_mode' => 'IMMEDIATE', 'prefix' => ''],
         'pgsql' => ['driver' => 'pgsql', 'host' => env('PG_HOST', '127.0.0.1'), 'port' => env('PG_PORT', 5432), 'database' => env('PG_DATABASE', 'jikan'), 'username' => env('PG_USERNAME', 'postgres'), 'password' => env('PG_PASSWORD', ''), 'charset' => 'utf8', 'prefix' => '', 'sslmode' => env('PG_SSLMODE', 'prefer')],
         'mongodb' => [
             'driver' => 'mongodb',

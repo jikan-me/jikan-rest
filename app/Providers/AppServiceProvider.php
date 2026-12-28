@@ -456,7 +456,7 @@ class AppServiceProvider extends ServiceProvider
 
     private function getSearchIndexesEnabledConfig($app): bool
     {
-        return $this->getSearchIndexDriver($app) != 'null';
+        return !in_array($this->getSearchIndexDriver($app), ['null', 'none'], true);
     }
 
     private static function getSearchIndexDriver($app): string
