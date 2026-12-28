@@ -8,8 +8,10 @@ use App\Anime;
 use App\Contracts\Repository;
 use App\Profile;
 use App\Services\DefaultCachedScraperService;
+use App\Support\CacheOptions;
 use App\Support\SourceCircuitBreaker;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Illuminate\Support\Facades\Cache;
 use Jikan\Exception\BadResponseException;
 use Jikan\MyAnimeList\MalClient;
@@ -37,6 +39,7 @@ final class DefaultCachedScraperServiceTest extends TestCase
     {
         $queryBuilderMock = Mockery::mock(Builder::class)->makePartial();
         $repositoryMock = Mockery::mock(Repository::class);
+        $repositoryMock->allows()->tableName()->andReturn('anime');
         $serializerMock = Mockery::mock(SerializerInterface::class);
 
         $repositoryMock
@@ -228,7 +231,7 @@ final class DefaultCachedScraperServiceTest extends TestCase
     public function testUpstream404IsNegativeCachedAndReplayedWithSameException()
     {
         $malId = 987654321;
-        Cache::forget('scrape:miss:'.$malId);
+        Cache::forget('scrape:miss:anime:'.$malId);
         [, $repositoryMock, $serializerMock] = $this->makeCtorArgMocks();
         $repositoryMock->expects()->getAllByMalId($malId)->once()->andReturns(collect());
         // MAL 404 surfaces as a Jikan BadResponseException — scraped exactly once:
@@ -244,7 +247,7 @@ final class DefaultCachedScraperServiceTest extends TestCase
                 $this->assertSame(404, $e->getCode(), "attempt {$attempt}");
             }
         }
-        Cache::forget('scrape:miss:'.$malId);
+        Cache::forget('scrape:miss:anime:'.$malId);
     }
 
     public function testIfFindUpdatesExpiredDbItem()
@@ -310,7 +313,7 @@ final class DefaultCachedScraperServiceTest extends TestCase
     public function testIfFindRethrowsUpstream405WithoutDbItem()
     {
         $malId = 987654322;
-        Cache::forget('scrape:miss:'.$malId);
+        Cache::forget('scrape:miss:anime:'.$malId);
         [, $repositoryMock, $serializerMock] = $this->makeCtorArgMocks();
         $repositoryMock->expects()->getAllByMalId($malId)->andReturns(collect());
         $repositoryMock->expects()->scrape($malId)->andThrow(new BadResponseException('405 on MAL', 405));
@@ -485,5 +488,35 @@ final class DefaultCachedScraperServiceTest extends TestCase
 
         $this->assertTrue($result->isFallback());
         $this->assertGreaterThan(0, $result->fallbackRetryAfter());
+    }
+
+    public function testActiveEntityDefersOneRefreshForTwoRequests(): void
+    {
+        config(['jikan.entity_swr' => 86400]);
+        app(CacheOptions::class)->setTtl(100);
+        $row = ['mal_id' => 42, 'modifiedAt' => new UTCDateTime(now()->subSeconds(75)->getTimestampMs()), 'airing' => true];
+        [$builder,$repo,$serializer] = $this->makeCtorArgMocks();
+        $repo->expects()->getAllByMalId(42)->twice()->andReturn(collect([$row]));
+        $repo->expects()->scrape(42)->once()->andReturn($row);
+        $repo->expects()->queryByMalId(42)->andReturn($builder);
+        $builder->expects()->update(Mockery::any())->andReturn(1);
+        $repo->expects()->getByMalId(42)->andReturn($row);
+        $service = new DefaultCachedScraperService($repo, new MalClient, $serializer);
+        foreach ([1, 2] as $i) {
+            $this->assertTrue($service->find(42, 'hash')->isFallback());
+        }
+        app(DeferredCallbackCollection::class)->invoke();
+    }
+
+    public function testEntityInvalidationLeavesOtherTablesAlone(): void
+    {
+        [, $repo,$serializer] = $this->makeCtorArgMocks();
+        foreach (['anime', 'manga'] as $name) {
+            Cache::put("scrape:miss:$name:42", 1, 60);
+        }
+        (new DefaultCachedScraperService($repo, new MalClient, $serializer))->invalidateEntity(42);
+        $this->assertFalse(Cache::has('scrape:miss:anime:42'));
+        $this->assertTrue(Cache::has('scrape:miss:manga:42'));
+        $this->assertTrue(Cache::has('scrape:miss:anime:42:dirty'));
     }
 }
