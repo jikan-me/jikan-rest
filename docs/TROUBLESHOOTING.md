@@ -121,11 +121,11 @@ MongoDB 8.0.34 and earlier refuse to start on Linux kernel 6.19 or newer and log
 `MongoDB cannot start: Linux kernel versions 6.19 and newer has a known incompatibility`
 ([SERVER-121912](https://jira.mongodb.org/browse/SERVER-121912), a tcmalloc/rseq problem).
 This hits hosts such as Ubuntu 26.04 and Ubuntu 24.04 HWE/Azure kernels, including GitHub's
-runners. MongoDB 8.0.35 fixes the check for kernels 7.0.14+, including Ubuntu's numbering
+runners. MongoDB 8.0.37 fixes the check for kernels 7.0.14+, including Ubuntu's numbering
 ([SERVER-131779](https://jira.mongodb.org/browse/SERVER-131779)).
 
-- **Stay on MongoDB 8.0** (the supported version). Once `mongo:8.0.35` or newer is on
-  Docker Hub, use it on 6.19+ kernels.
-- Until then, use a host with an older kernel, or, **for new installs only**, run `mongo:7.0`
+- **Stay on MongoDB 8.0** (the supported version). On 6.19+ kernels use 8.0.37 or
+  newer; run `docker compose pull mongo` to refresh an older cached `mongo:8.0`.
+- If you cannot use 8.0.37+, use a host with an older kernel, or, **for new installs only**, run `mongo:7.0`
   temporarily (set the image in `docker-compose.yml`). 7.0 cannot open data written by 8.0.
-- CI runs `mongo:7.0` temporarily for this reason and moves back to 8.0 with 8.0.35.
+- CI runs `mongo:8.0`, the same as the Docker stack.

@@ -58,7 +58,6 @@ use OpenApi\Attributes as OA;
 class ProfileStatisticsResource extends JsonResource
 {
     /**
-     * @param  Request  $request
      * @return array
      *
      * ),
@@ -66,7 +65,7 @@ class ProfileStatisticsResource extends JsonResource
     /**
      * @return array<string, mixed>
      */
-    public function toArray($request)
+    public function toArray(Request $request)
     {
         return [
             'anime' => $this->anime_stats,
