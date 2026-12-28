@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands\Indexer;
 
-use App\Exceptions\Console\FileNotFoundException;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 
@@ -77,8 +76,14 @@ class ItemsIndexer extends Command
         $fromHarvest = $source === 'harvest'
             || ($source === 'auto' && in_array($family, ['character', 'people'], true));
 
-        if ($failed && Storage::exists("indexer/indexer_{$key}.failed")) {
-            $this->ids = $this->loadFailedMalIds($key);
+        $ledger = new RetryLedger($key, $shard, $shards, $failed);
+        if ($failed) {
+            $this->ids = $ledger->ids();
+            if ($this->ids === []) {
+                $this->info("No pending retries for {$key}.");
+
+                return self::SUCCESS;
+            }
         } elseif ($fromHarvest) {
             $this->ids = $this->harvestMalIds($family);
             if ($this->ids === []) {
@@ -87,7 +92,7 @@ class ItemsIndexer extends Command
                 return self::FAILURE;
             }
             $this->info('Using '.count($this->ids)." harvested {$family} ids (source: harvest)");
-        } elseif (!$failed) {
+        } else {
             $this->ids = $this->fetchMalIds($key, self::FAMILIES[$family]['cache']);
         }
 
@@ -95,7 +100,7 @@ class ItemsIndexer extends Command
             $this->ids = array_reverse($this->ids);
         }
 
-        if ($shards > 1) {
+        if (!$failed && $shards > 1) {
             $per = (int) ceil(count($this->ids) / $shards);
             $this->ids = array_slice($this->ids, $shard * $per, $per);
             $this->info("Shard {$shard}/{$shards}: ".count($this->ids).' entries');
@@ -105,7 +110,7 @@ class ItemsIndexer extends Command
             ? "indexer/indexer_{$key}.shard{$shard}.save"
             : "indexer/indexer_{$key}.save";
 
-        if ($resume && Storage::exists($savePath)) {
+        if (!$failed && $resume && Storage::exists($savePath)) {
             $index = max((int) Storage::get($savePath), $index);
             $this->info("Resuming from index: {$index}");
         }
@@ -116,7 +121,6 @@ class ItemsIndexer extends Command
         }
 
         $this->ids = array_values($this->ids);
-        Storage::put($savePath, '0');
 
         $count = count($this->ids);
         $this->info("{$count} entries available for {$family}");
@@ -134,25 +138,29 @@ class ItemsIndexer extends Command
             echo 'Indexing/Updating '.($i + 1)."/{$count} {$url} [MAL ID: {$id}] \n";
 
             try {
-                $response = json_decode($this->httpGet($url), true);
-                if (isset($response['error']) && $response['status'] != 404) {
-                    echo "[SKIPPED] Failed to fetch {$url} - {$response['error']}\n";
-                    $failedIds[] = $id;
-                    Storage::put("indexer/indexer_{$key}.failed", json_encode($failedIds));
-                } else {
-                    $success++;
-                }
-            } catch (\Exception $e) {
+                $response = json_decode($this->httpGet($url), true, flags: JSON_THROW_ON_ERROR);
+                $ok = (int) ($response['data']['mal_id'] ?? 0) === $id;
+            } catch (\Exception) {
+                $ok = false;
+            }
+            if ($ok) {
+                $success++;
+                $ledger->succeeded($id);
+            } else {
                 echo "[SKIPPED] Failed to fetch {$url}\n";
                 $failedIds[] = $id;
-                Storage::put("indexer/indexer_{$key}.failed", json_encode($failedIds));
+                $ledger->failed($id);
             }
 
-            Storage::put($savePath, (string) $i);
+            if (!$failed) {
+                Storage::put($savePath, (string) $i);
+            }
             sleep($delay);
         }
 
-        Storage::delete($savePath);
+        if (!$failed) {
+            Storage::delete($savePath);
+        }
         echo "---------\nDone. {$success} indexed; ".count($failedIds)." failed (re-run with --failed).\n";
 
         return self::SUCCESS;
@@ -173,18 +181,6 @@ class ItemsIndexer extends Command
         Storage::put("indexer/{$key}_mal_id.json", json_encode($ids));
 
         return $ids;
-    }
-
-    /**
-     * @return int[]
-     */
-    private function loadFailedMalIds(string $key): array
-    {
-        if (!Storage::exists("indexer/indexer_{$key}.failed")) {
-            throw new FileNotFoundException("indexer/indexer_{$key}.failed does not exist");
-        }
-
-        return (array) json_decode((string) Storage::get("indexer/indexer_{$key}.failed"));
     }
 
     /**

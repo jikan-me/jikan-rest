@@ -140,15 +140,18 @@ abstract class SearchRequestHandler implements RequestHandler
     private function parseBatchIds(Collection $requestData): ?array
     {
         $raw = $requestData->get('ids');
-        if (!is_string($raw) || trim($raw) === '') {
+        if (!$requestData->has('ids') && !request()->query->has('ids')) {
             return null;
         }
 
-        $parts = array_values(array_filter(array_map('trim', explode(',', $raw)), fn ($value) => $value !== ''));
+        if (!is_string($raw) || trim($raw) === '') {
+            throw ValidationException::withMessages(['ids' => 'Provide at least one positive MAL id.']);
+        }
+        $parts = array_map('trim', explode(',', $raw));
 
         $ids = [];
         foreach ($parts as $part) {
-            if (!ctype_digit($part) || (int) $part < 1) {
+            if (!ctype_digit($part) || (int) $part < 1 || (string) (int) $part !== ltrim($part, '0')) {
                 throw ValidationException::withMessages(['ids' => 'The ids parameter must be a comma-separated list of positive integers.']);
             }
             $ids[] = (int) $part;
