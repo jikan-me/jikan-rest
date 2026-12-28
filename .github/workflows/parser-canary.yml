@@ -1,0 +1,22 @@
+name: Parser canary
+on:
+  schedule:
+    - cron: '38 4 * * 2'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mongodb-stable,pcntl,mbstring,dom
+          coverage: none
+      - run: composer install --no-scripts --no-interaction --prefer-dist --ignore-platform-req=php
+      - run: vendor/bin/phpunit --no-coverage tests/Unit/ParserContractTest.php
+        env:
+          JIKAN_LIVE_CANARY: '1'
