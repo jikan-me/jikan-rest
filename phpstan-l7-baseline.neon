@@ -205,34 +205,10 @@ parameters:
 			path: app/Features/QueryCurrentAnimeSeasonHandler.php
 
 		-
-			message: '#^Parameter \#2 \$sfw of method Illuminate\\Database\\Eloquent\\Builder\<App\\Anime\>\:\:random\(\) expects bool, bool\|Spatie\\LaravelData\\Optional given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Features/QueryRandomAnimeHandler.php
-
-		-
-			message: '#^Parameter \#3 \$unapproved of method Illuminate\\Database\\Eloquent\\Builder\<App\\Anime\>\:\:random\(\) expects bool, bool\|Spatie\\LaravelData\\Optional given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Features/QueryRandomAnimeHandler.php
-
-		-
 			message: '#^Method App\\Features\\QueryRandomItemHandler\:\:handle\(\) should return TResponse of Illuminate\\Http\\JsonResponse\|Illuminate\\Http\\Resources\\Json\\JsonResource\|Illuminate\\Http\\Response but returns Illuminate\\Http\\Resources\\Json\\JsonResource\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Features/QueryRandomItemHandler.php
-
-		-
-			message: '#^Parameter \#2 \$sfw of method Illuminate\\Database\\Eloquent\\Builder\<App\\Manga\>\:\:random\(\) expects bool, bool\|Spatie\\LaravelData\\Optional given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Features/QueryRandomMangaHandler.php
-
-		-
-			message: '#^Parameter \#3 \$unapproved of method Illuminate\\Database\\Eloquent\\Builder\<App\\Manga\>\:\:random\(\) expects bool, bool\|Spatie\\LaravelData\\Optional given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Features/QueryRandomMangaHandler.php
 
 		-
 			message: '#^Parameter \#5 \$includeContinuingItems of method App\\Contracts\\AnimeRepository\:\:getItemsBySeason\(\) expects bool, bool\|Spatie\\LaravelData\\Optional given\.$#'
