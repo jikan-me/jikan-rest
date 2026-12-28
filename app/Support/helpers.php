@@ -1,8 +1,15 @@
 <?php
 
+use App\Storage\ProviderModel;
+use App\Storage\SqlModel;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Scout\Builder;
 use Spatie\Enum\Laravel\Enum;
+
+// Bind the Eloquent base once, before any catalogue model is autoloaded.
+if (!class_exists(MongoDB\Laravel\Eloquent\Model::class)) {
+    class_alias(SqlModel::class, ProviderModel::class);
+}
 
 // Custom app helpers. (Native framework helpers — config_path, rescue, app_path,
 // cache, ... — were shimmed here during the Lumen days; Laravel provides them, so

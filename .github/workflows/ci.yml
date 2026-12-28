@@ -420,6 +420,13 @@ jobs:
         with:
           name: store-${{ matrix.store || 'mongodb' }}
           path: bench-*.json
+      - name: Exercise native SQL models without MongoDB
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_sqlite, pdo_pgsql, :mongodb
+          coverage: none
+      - run: php script/sql-native.php
 
   edge:
     runs-on: ubuntu-latest

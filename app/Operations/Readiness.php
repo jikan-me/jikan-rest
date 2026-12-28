@@ -25,7 +25,7 @@ final class Readiness
         if (strlen($key) !== 32) {
             $keys[] = 'APP_KEY';
         }
-        if (!extension_loaded('mongodb')) {
+        if (config('database.default') === 'mongodb' && (!extension_loaded('mongodb') || !class_exists(Connection::class))) {
             $keys[] = 'ext-mongodb';
         }
         if (in_array(config('database.default'), ['pgsql', 'sqlite'], true)) {

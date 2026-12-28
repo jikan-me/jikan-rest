@@ -350,18 +350,19 @@ final class DefaultCachedScraperService implements CachedScraperService
      */
     private function prepareScraperResponse(string $cacheKey, bool $resultsEmpty, array $scraperResponse): array
     {
+        $timestamp = config('database.default') === 'mongodb' ? new UTCDateTime(Carbon::now()->getTimestampMs()) : Carbon::now()->utc()->toISOString();
         $meta = [];
         if ($resultsEmpty) {
             $meta = [
                 // Using Carbon here for testability
-                'createdAt' => new UTCDateTime(Carbon::now()->getTimestampMs()),
+                'createdAt' => $timestamp,
                 'request_hash' => $cacheKey,
             ];
         }
 
         // Update `modifiedAt` meta
         // Using Carbon here for testability
-        $meta['modifiedAt'] = new UTCDateTime(Carbon::now()->getTimestampMs());
+        $meta['modifiedAt'] = $timestamp;
 
         // join meta data with response
         return $meta + $scraperResponse;

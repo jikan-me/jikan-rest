@@ -133,7 +133,7 @@ class SearchMetric extends JikanApiSearchableModel
             'whereIn';
 
         return $query->{$whereIn}(
-            $this->getScoutKeyName(), array_map(fn ($x) => new ObjectId($x), $ids)
+            $this->getScoutKeyName(), config('database.default') === 'mongodb' ? array_map(fn ($x) => new ObjectId($x), $ids) : $ids
         );
     }
 }
