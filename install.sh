@@ -60,7 +60,7 @@ fi
 if [[ -z "$PHP" ]]; then
   die "no PHP found — install php8.4 + ext-mongodb + ext-pcntl, or set PHP_BIN"
 fi
-COMPOSER="${COMPOSER_BIN:-$(command -v composer || true)}"
+COMPOSER_PATH="${COMPOSER_BIN:-$(command -v composer || true)}"
 
 SERVER="${SERVER:-swoole}"
 APP_ENV_MODE="local"
@@ -194,16 +194,16 @@ check_prereqs() {
   else
     warn "PHP $phpv is too old — Jikan needs 8.4 or newer"; missing=1
   fi
-  if "$PHP" -d display_startup_errors=0 -d display_errors=0 -r 'exit(extension_loaded("mongodb") ? 0 : 1);' 2>/dev/null; then ok "ext-mongodb"; else
+  if [[ "$STORE" == sqlite || "$STORE" == pgsql ]]; then ok "SQL-only profile"; elif "$PHP" -d display_startup_errors=0 -d display_errors=0 -r 'exit(extension_loaded("mongodb") ? 0 : 1);' 2>/dev/null; then ok "ext-mongodb"; else
     warn "ext-mongodb missing — $(hint 'pecl install mongodb' 'apt install php8.4-mongodb (or pecl install mongodb)')"; missing=1
   fi
   if "$PHP" -d display_startup_errors=0 -d display_errors=0 -r 'exit(extension_loaded("pcntl") ? 0 : 1);' 2>/dev/null; then ok "ext-pcntl"; else
     warn "ext-pcntl missing — Octane needs it; it ships with php-cli on Linux and macOS (native Windows: use WSL)"; missing=1
   fi
-  if [[ ! -f "$COMPOSER" || ! -r "$COMPOSER" ]]; then
+  if [[ ! -f "$COMPOSER_PATH" || ! -r "$COMPOSER_PATH" ]]; then
     warn "Composer not found — install it from getcomposer.org or set COMPOSER_BIN"; missing=1
   else
-    ok "Composer: $COMPOSER"
+    ok "Composer: $COMPOSER_PATH"
   fi
   if [[ "$STORE" == sqlite || "$STORE" == pgsql ]]; then
     if ! "$PHP" -r 'exit(extension_loaded("pdo_".$argv[1]) ? 0 : 1);' "$STORE"; then
@@ -267,12 +267,18 @@ fi
 
 # --------------------------------------------------------------------- deps
 say "Composer install"
+if [[ "$STORE" == sqlite || "$STORE" == pgsql ]]; then
+  export COMPOSER=composer.sql.json
+fi
 if [[ "$DEV_DEPS" == "1" ]]; then
-  run "$PHP" "$COMPOSER" install --no-interaction
+  run "$PHP" "$COMPOSER_PATH" install --no-interaction
 else
-  run "$PHP" "$COMPOSER" install --no-interaction --no-dev --optimize-autoloader
+  run "$PHP" "$COMPOSER_PATH" install --no-interaction --no-dev --optimize-autoloader
 fi
 
+if [[ "$DRY" != "1" ]]; then
+  rm -f bootstrap/cache/packages.php bootstrap/cache/services.php
+fi
 if [[ "$DRY" == "1" ]] || ! grep -q '^APP_KEY=.' .env; then
   run "$PHP" artisan key:generate --force
   [[ "$DRY" == "1" ]] || say "Generated APP_KEY"
@@ -288,8 +294,14 @@ if [[ "$REDIS" == "1" ]]; then
   else
     warn "redis-server missing — install via your distro (e.g. apt install redis-server)"
   fi
-  if [[ "$DRY" == "1" ]] || ! grep -q '^REDIS_HOST=.' .env; then set_env REDIS_HOST 127.0.0.1; fi
-  if [[ "$DRY" == "1" ]] || ! grep -q '^REDIS_PORT=.' .env; then set_env REDIS_PORT 6379; fi
+  if [[ "$DRY" != "1" ]]; then
+  rm -f bootstrap/cache/packages.php bootstrap/cache/services.php
+fi
+if [[ "$DRY" == "1" ]] || ! grep -q '^REDIS_HOST=.' .env; then set_env REDIS_HOST 127.0.0.1; fi
+  if [[ "$DRY" != "1" ]]; then
+  rm -f bootstrap/cache/packages.php bootstrap/cache/services.php
+fi
+if [[ "$DRY" == "1" ]] || ! grep -q '^REDIS_PORT=.' .env; then set_env REDIS_PORT 6379; fi
 fi
 
 if [[ "$TYPESENSE" == "1" ]]; then
@@ -323,7 +335,7 @@ fi
 
 if [[ "$SKILLS" == "1" ]]; then
   say "Laravel skills (laravel/boost)"
-  run "$PHP" "$COMPOSER" require --dev laravel/boost
+  run "$PHP" "$COMPOSER_PATH" require --dev laravel/boost
   run "$PHP" artisan package:discover
   run "$PHP" artisan boost:add-skill jeffallan/claude-skills --skill laravel-specialist
   run "$PHP" artisan boost:add-skill jeffallan/claude-skills --skill php-pro

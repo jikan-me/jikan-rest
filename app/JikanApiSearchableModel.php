@@ -98,6 +98,18 @@ abstract class JikanApiSearchableModel extends JikanApiModel
      */
     public function searchableAs(): string
     {
+        $path = $this->generationFile();
+
+        return is_file($path) ? json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR)['active'] : $this->baseIndex();
+    }
+
+    public function generationFile(): string
+    {
+        return storage_path('app/search-generations/'.config('scout.driver').'-'.$this->baseIndex().'.json');
+    }
+
+    public function baseIndex(): string
+    {
         return strtolower($this->table).'_index'.(app()->environment('testing') ? '_testing' : '');
     }
 

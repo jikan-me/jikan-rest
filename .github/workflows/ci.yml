@@ -106,6 +106,7 @@ jobs:
 
       - name: Verify Standard Mongo installer
         run: script/test-profiles mongodb
+      - run: script/test-archive mongodb ${{ job.services.mongodb.id }}
       - uses: actions/checkout@v4
         if: github.event_name == 'pull_request'
         with:
@@ -116,6 +117,8 @@ jobs:
         if: github.event_name == 'pull_request' && hashFiles('.benchmark-base/app/Storage/DocumentStore.php') != ''
         run: |
           composer install -d .benchmark-base --no-interaction --no-progress --no-scripts --prefer-dist --ignore-platform-req=php
+          php script/upgrade-fixture.php .benchmark-base seed
+          php script/upgrade-fixture.php . verify
           php tools/bench/store.php .benchmark-base > bench-base.json
           php tools/bench/store.php > bench-head.json
           python3 tools/bench/compare.py bench-base.json bench-head.json
@@ -244,7 +247,7 @@ jobs:
           docker logs jikan-typesense
           exit 1
       - name: Ranking gate
-        run: vendor/bin/phpunit --no-coverage --testsuite=integration --fail-on-skipped --filter='SearchRankingTest|TypesenseSearchEndpointTest|EngineParityTest'
+        run: vendor/bin/phpunit --no-coverage --testsuite=integration --fail-on-skipped --filter='SearchRankingTest|TypesenseSearchEndpointTest|EngineParityTest|SearchIndexMismatchTest'
       - name: Verify Meilisearch filters
         env:
           SCOUT_DRIVER: meilisearch
@@ -412,6 +415,8 @@ jobs:
         if: github.event_name == 'pull_request' && hashFiles('.benchmark-base/app/Storage/DocumentStore.php') != ''
         run: |
           composer install -d .benchmark-base --no-interaction --no-progress --no-scripts --prefer-dist --ignore-platform-req=php
+          php script/upgrade-fixture.php .benchmark-base seed
+          php script/upgrade-fixture.php . verify
           php tools/bench/store.php .benchmark-base > bench-base.json
           php tools/bench/store.php > bench-head.json
           python3 tools/bench/compare.py bench-base.json bench-head.json
@@ -420,6 +425,14 @@ jobs:
         with:
           name: store-${{ matrix.store || 'mongodb' }}
           path: bench-*.json
+      - name: Exercise native SQL models without MongoDB
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_sqlite, pdo_pgsql, :mongodb
+          coverage: none
+      - run: php script/sql-native.php
+      - run: script/test-archive ${{ matrix.store }} ${{ job.services.postgres.id }}
 
   edge:
     runs-on: ubuntu-latest

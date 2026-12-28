@@ -46,7 +46,9 @@ final class DeploymentArtifactsTest extends TestCase
         $this->assertStringContainsString('--ignore-platform-reqs', $dockerfile, 'deps stage needs platform-req bypass');
         $this->assertStringContainsString('linux-headers', $dockerfile, 'Alpine sockets build needs linux-headers');
         $this->assertStringContainsString('pecl install swoole', $dockerfile, 'Octane runs on Swoole: the image must build ext-swoole');
-        $this->assertStringContainsString('docker-php-ext-enable mongodb brotli swoole', $dockerfile);
+        $this->assertStringContainsString('docker-php-ext-enable brotli swoole', $dockerfile);
+        $this->assertStringContainsString('docker-php-ext-enable mongodb', $dockerfile);
+        $this->assertStringContainsString('COPY --from=sqlvendor', $dockerfile);
         $this->assertStringNotContainsString('roadrunner-server/roadrunner', $dockerfile, 'RoadRunner was removed in 4.3.0');
         $this->assertStringNotContainsString('/usr/local/bin/rr', $dockerfile);
         $this->assertStringNotContainsString('RR_STAGE', $dockerfile, 'the legacy RR_STAGE arg must stay gone');

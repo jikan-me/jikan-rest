@@ -213,3 +213,20 @@ Use a shared atomic lock cache for deduplication across workers. Beyond grace
 or on cold misses reads remain synchronous. Zero disables this policy.
 DefaultCachedScraperService::invalidateEntity(id) clears that table's cached
 miss and forces a synchronous refresh on the next read within 24 hours.
+
+## SQL-only dependencies
+
+The Edge image and native SQLite/PostgreSQL profiles now use composer.sql.json
+and its lock file. For manual upgrades run `COMPOSER=composer.sql.json composer
+install --no-dev` and rebuild Laravel package discovery and configuration caches.
+Keep both lock files up to date on dependency changes. Use a separate standard
+installation with the MongoDB driver for MongoDB imports. The SQL profile
+supports native Eloquent reads without the BSON extension or MongoDB adapter.
+
+### Shared HTTP caches
+
+Use CDN_TTL to add s-maxage in seconds, capped by each endpoint TTL.
+Zero leaves the shared directive unset. Cache by full query string and
+respect Vary. Authenticated, cookie-bearing and fallback responses bypass
+shared storage. If-None-Match takes precedence over If-Modified-Since.
+Date validation requires a known modification time.

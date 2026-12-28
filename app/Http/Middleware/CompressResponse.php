@@ -38,7 +38,7 @@ class CompressResponse
         if ($response->getStatusCode() < 200 || $response->getStatusCode() >= 300) {
             return $response;
         }
-        if ($response->headers->has('Content-Encoding')) {
+        if ($response->headers->has('Content-Encoding') || $response->headers->hasCacheControlDirective('no-transform') || $response->headers->has('Content-Range')) {
             return $response;
         }
 
@@ -78,6 +78,9 @@ class CompressResponse
         $gzip = $q['gzip'] ?? $q['x-gzip'] ?? $wildcard;
         $br = $this->brotliAvailable() ? ($q['br'] ?? $wildcard) : 0.0;
 
+        if (($q['identity'] ?? 0) > max($br, $gzip)) {
+            return null;
+        }
         if ($br > 0 && $br >= $gzip) {
             return 'br';
         }

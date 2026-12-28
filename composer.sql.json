@@ -1,0 +1,105 @@
+{
+    "name": "jikan-me/jikan-rest",
+    "description": "Jikan REST API - Unofficial MyAnimeList.net REST API",
+    "keywords": [
+        "framework",
+        "laravel",
+        "anime",
+        "myanimelist"
+    ],
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": "^8.4.4",
+        "ext-json": "*",
+        "ext-pcntl": "*",
+        "darkaonline/l5-swagger": "^11.0",
+        "jikan-me/jikan": "^5.0",
+        "jms/serializer": "^3.0",
+        "laravel/framework": "^13.0",
+        "laravel/mcp": "^1.2",
+        "laravel/octane": "^2.0",
+        "laravel/scout": "^11.0",
+        "league/flysystem": "^3.0",
+        "meilisearch/meilisearch-php": "^1.0",
+        "predis/predis": "^3.8",
+        "sentry/sentry-laravel": "^4.0",
+        "spatie/laravel-data": "^4.0",
+        "spatie/laravel-enum": "^3.3",
+        "symfony/browser-kit": "^7.4 || ^8.0",
+        "symfony/css-selector": "^7.4 || ^8.0",
+        "symfony/dom-crawler": "^7.4 || ^8.0",
+        "symfony/http-client": "^7.4 || ^8.0",
+        "symfony/yaml": "^7.0",
+        "typesense/typesense-php": "^6.0",
+        "zircote/swagger-php": "^6.0"
+    },
+    "require-dev": {
+        "fakerphp/faker": "^1.23",
+        "haydenpierce/class-finder": "^0.4.4",
+        "larastan/larastan": "^3.13",
+        "laravel/boost": "^2.10",
+        "laravel/pint": "^1.32",
+        "laravel/tinker": "^3.0",
+        "mockery/mockery": "^1.6",
+        "phpstan/phpstan": "^2.3",
+        "phpunit/phpunit": "^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/"
+        },
+        "files": [
+            "app/Support/helpers.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": [
+                "tests/"
+            ]
+        }
+    },
+    "scripts": {
+        "post-root-package-install": [
+            "php -r \"copy('.env.dist', '.env');\""
+        ],
+        "phpunit": "@php ./vendor/bin/phpunit --no-coverage",
+        "phpunit-cover": "@php ./vendor/bin/phpunit",
+        "phpstan": "@php -d error_reporting=24575 -d memory_limit=-1 vendor/bin/phpstan analyse --no-progress",
+        "pint": "@php ./vendor/bin/pint",
+        "pint:test": "@php ./vendor/bin/pint --test",
+        "test": [
+            "@phpunit --testsuite unit"
+        ],
+        "integration-test": [
+            "@phpunit --testsuite integration"
+        ],
+        "test-cover": [
+            "@phpunit-cover"
+        ],
+        "endpoints:write": "@php artisan endpoints:write",
+        "endpoints:check": "@php artisan endpoints:write --check"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "config": {
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "optimize-autoloader": true,
+        "platform": {
+            "php": "8.4.27"
+        },
+        "allow-plugins": {
+            "php-http/discovery": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": [
+                "sentry/sentry-laravel"
+            ]
+        }
+    }
+}

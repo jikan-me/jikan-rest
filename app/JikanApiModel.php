@@ -4,9 +4,9 @@ namespace App;
 
 use App\Filters\FilterQueryString;
 use App\Storage\DocumentQuery;
+use App\Storage\ProviderModel as Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
-use MongoDB\Laravel\Eloquent\Model;
 
 /**
  * Mongo-backed base model. Attributes are magic (from the collection);

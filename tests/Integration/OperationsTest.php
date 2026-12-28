@@ -62,4 +62,14 @@ final class OperationsTest extends TestCase
         $r = $this->withToken('auth-secret')->getJson('/v4/anime?ids=query-secret')->assertBadRequest()->assertHeader('X-Request-ID');
         Log::shouldHaveReceived('info')->with('http.request', \Mockery::on(fn ($ctx) => $ctx['request_id'] === $r->headers->get('X-Request-ID') && $ctx['status'] === 400 && !str_contains(json_encode($ctx), 'secret')))->once();
     }
+
+    public function testMetricsCorrelateValidTracesAndExposeSampledCounts(): void
+    {
+        config(['jikan.metrics_token' => 'private', 'jikan.metrics_store' => 'array']);
+        $id = str_repeat('d', 32);
+        $this->withHeader('traceparent', "00-$id-1111111111111111-01")->getJson('/v4/anime?ids=x')->assertHeader('X-Trace-ID', $id)->assertHeader('Server-Timing');
+        $this->assertNotSame(str_repeat('0', 32), $this->withHeader('traceparent', '00-'.str_repeat('0', 32).'-1111111111111111-01')->getJson('/v4/anime?ids=x')->headers->get('X-Trace-ID'));
+        $this->artisan('metrics:catalogue')->assertSuccessful();
+        $this->withToken('private')->getJson('/metrics?format=prometheus')->assertOk()->assertSee('jikan_catalogue_records{family="anime"}', false)->assertSee('jikan_upstream_circuit_open')->assertDontSee($id);
+    }
 }

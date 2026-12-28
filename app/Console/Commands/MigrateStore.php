@@ -29,6 +29,11 @@ final class MigrateStore extends Command
 
             return 2;
         }
+        if (!class_exists(Connection::class)) {
+            $this->error('Migration needs the standard Composer profile with MongoDB support.');
+
+            return 2;
+        }
         /** @var Connection $connection */
         $connection = DB::connection('mongodb');
         $db = $connection->getDatabase();

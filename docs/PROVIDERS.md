@@ -79,6 +79,13 @@ curl http://127.0.0.1:8000/up
 >   running the indexers (a multi-day scrape); see `docs/POST_FULL_INDEX.md`.
 >   Docker/CI first-green needs a real Docker host / GitHub runner.
 
+## Search index consistency
+
+Use the same MongoDB catalogue for indexing and hydration. A
+`search.index_mismatch` warning records route, page, page size, engine hits,
+expected and hydrated counts. It omits query text and leaves the response
+unchanged. After switching data sources see `docs/POST_FULL_INDEX.md` §3.
+
 ## Related
 - `docs/SETUP.md` (installer + manual steps) · `docs/DOCKER.md` (container path) ·
   `docs/LOCAL_SETUP.md` (dev-box specifics) · `.backend-suite/` (audits) · `docs/UPSTREAM_ISSUES.md`.

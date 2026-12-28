@@ -43,3 +43,4 @@ bootstrap/cache/*.php
 .env.backup.*
 /database/*.sqlite*
 /soak-results/
+/storage/app/search-generations/

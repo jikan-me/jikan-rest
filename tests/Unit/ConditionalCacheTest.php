@@ -80,4 +80,19 @@ final class ConditionalCacheTest extends TestCase
 
         $this->assertStringContainsString('max-age=60', (string) $response->headers->get('Cache-Control'));
     }
+
+    public function testDateRevalidationRespectsEtagPrecedenceAndSharedCacheLimits(): void
+    {
+        config(['jikan.cdn_ttl' => 15, 'jikan.per_endpoint_cache_ttl' => ['v4.anime.main' => 60]]);
+        $middleware = new ConditionalCache(new JikanConfig(config('jikan')));
+        $date = 'Tue, 14 Nov 2023 22:13:20 GMT';
+        $get = fn (array $headers) => $middleware->handle($this->request('/v4/anime/1', 'v4.anime.main', $headers), fn () => (new JsonResponse(['data' => 1]))->setLastModified(new \DateTimeImmutable('@1700000000')));
+        $conditional = $get(['If-Modified-Since' => $date]);
+        $this->assertSame(304, $conditional->getStatusCode());
+        $this->assertContains('Accept-Encoding', $conditional->getVary());
+        $this->assertSame(200, $get(['If-Modified-Since' => $date, 'If-None-Match' => '"other"'])->getStatusCode());
+        $this->assertSame(200, $get(['If-Modified-Since' => 'invalid'])->getStatusCode());
+        $this->assertSame('15', (string) $get([])->headers->getCacheControlDirective('s-maxage'));
+        $this->assertTrue($get(['Authorization' => 'Bearer private'])->headers->hasCacheControlDirective('no-store'));
+    }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Console\Commands\ReconcileSearch;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -26,3 +27,13 @@ Schedule::command('indexer:genres')->dailyAt('00:40')->withoutOverlapping()->onO
 Schedule::command('indexer:producers')->dailyAt('00:50')->withoutOverlapping()->onOneServer();
 Schedule::command('indexer:anime-sweep')->dailyAt('01:00')->withoutOverlapping()->onOneServer();
 Schedule::command('indexer:manga-sweep')->dailyAt('01:30')->withoutOverlapping()->onOneServer();
+
+if (in_array(config('scout.reconcile'), ['audit', 'repair'], true)) {
+    foreach (array_keys(ReconcileSearch::MODELS) as $family) {
+        Schedule::command('search:reconcile '.$family.(config('scout.reconcile') === 'repair' ? ' --apply' : ''))->dailyAt('03:20')->withoutOverlapping()->onOneServer();
+    }
+}
+
+if (config('jikan.metrics_token')) {
+    Schedule::command('metrics:catalogue')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+}

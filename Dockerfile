@@ -48,7 +48,7 @@ RUN composer install -n --no-dev --no-interaction --no-progress \
 #################################
 # 2) Application image          #
 #################################
-FROM php:8.4.27-cli-alpine AS app
+FROM php:8.4.27-cli-alpine AS runtime
 
 # --- PHP extensions ---------------------------------------------------------
 # $PHPIZE_DEPS is provided by the official image (build toolchain for pecl).
@@ -57,10 +57,9 @@ FROM php:8.4.27-cli-alpine AS app
 RUN set -eux \
     && apk add --no-cache git curl ca-certificates brotli-libs libstdc++ \
     && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers brotli-dev openssl-dev \
-    && pecl install mongodb \
     && pecl install brotli \
     && yes '' | pecl install swoole \
-    && docker-php-ext-enable mongodb brotli swoole \
+    && docker-php-ext-enable brotli swoole \
     && docker-php-ext-install pcntl sockets opcache \
     && apk del --purge .build-deps \
     && rm -rf /tmp/pear
@@ -71,6 +70,9 @@ RUN { \
         echo 'opcache.jit_buffer_size=32M'; \
         echo 'opcache.jit=1235'; \
     } > "${PHP_INI_DIR}/conf.d/zz-app-opcache.ini"
+
+FROM runtime AS app
+RUN apk add --no-cache --virtual .mongo-build $PHPIZE_DEPS openssl-dev linux-headers && pecl install mongodb && docker-php-ext-enable mongodb && apk del .mongo-build
 
 # --- supercronic (Laravel scheduler) ----------------------------------------
 RUN set -eux \
@@ -124,11 +126,18 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
     CMD wget -q -O /dev/null http://127.0.0.1:8080/up || exit 1
 
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
+FROM composer:2 AS sqlvendor
+WORKDIR /app
+COPY composer.sql.json composer.sql.lock ./
+RUN COMPOSER=composer.sql.json composer install --no-dev --no-scripts --prefer-dist --ignore-platform-reqs --no-interaction
+COPY . .
+RUN COMPOSER=composer.sql.json composer dump-autoload --no-dev --no-scripts -o --ignore-platform-reqs && chmod +x docker-entrypoint.sh
+
 FROM php:8.4.27-cli-alpine AS edge
 RUN apk add --no-cache brotli-libs libstdc++ ca-certificates && addgroup -g 10001 jikanapi && adduser -D -H -G jikanapi -u 10001 jikanapi && mkdir /data && chown jikanapi /data
-COPY --from=app /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
-COPY --from=app /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
-COPY --from=app --chown=jikanapi:jikanapi /app /app
+COPY --from=runtime /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
+COPY --from=runtime /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
+COPY --from=sqlvendor --chown=jikanapi:jikanapi /app /app
 WORKDIR /app
 USER jikanapi
 ENV DB_CONNECTION=sqlite SQLITE_PATH=/data/jikan.sqlite QUEUE_CONNECTION=sync OCTANE_WORKERS=1 SCOUT_DRIVER=none REQUEST_LOG_JSON=true LOG_CHANNEL=json JSON_LOG_STREAM=php://stderr

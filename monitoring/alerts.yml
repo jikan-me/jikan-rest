@@ -1,0 +1,23 @@
+groups:
+  - name: jikan
+    rules:
+      - alert: JikanSourceCircuitOpen
+        expr: jikan_upstream_circuit_open == 1
+        for: 30s
+        labels: {severity: warning}
+        annotations: {summary: "Jikan upstream circuit is open"}
+      - alert: JikanCatalogueSampleMissing
+        expr: time() - jikan_catalogue_sample_timestamp_seconds > 900
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Check the Jikan scheduler and shared metrics cache"}
+      - alert: JikanIndexDrift
+        expr: abs(jikan_search_document_gap) > 0
+        for: 15m
+        labels: {severity: warning}
+        annotations: {summary: "Review search:doctor and reconcile missing IDs"}
+      - alert: JikanRequestErrors
+        expr: sum(rate(jikan_errors_total[5m])) / sum(rate(jikan_requests_total[5m])) > 0.05
+        for: 10m
+        labels: {severity: critical}
+        annotations: {summary: "Jikan request errors exceed five percent"}
