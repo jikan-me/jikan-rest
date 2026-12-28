@@ -128,7 +128,7 @@ class Club extends JikanApiSearchableModel
             'name' => $this->name,
             'category' => $this->category,
             'created' => $this->convertToTimestamp($this->created),
-            'access' => $this->type,
+            'access' => $this->access,
             'members' => $this->members,
         ];
     }
