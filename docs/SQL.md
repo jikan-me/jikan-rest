@@ -46,3 +46,24 @@ and hydration to Scout. Keeping this small translator avoids adding a second
 index lifecycle alongside Scout. Engine-specific ranking and tokenization
 remain different. Both live engine tests exercise genre intersection, exclusion
 and numeric filtering with the same fixtures.
+
+## Copy a MongoDB catalogue
+
+Back up the source and pause writes or use a read-only snapshot. Configure the
+source DB_HOST, DB_PORT and DB_DATABASE and an empty, dedicated destination
+via PG_* or SQLITE_PATH. Run one copy at a time. Keep the source static during
+copy and resume because checkpoints count documents in ascending Mongo _id order.
+
+    php artisan jikan:migrate-store --from=mongodb --to=postgres
+    php artisan jikan:migrate-store --to=postgres --apply --batch=250
+    php artisan jikan:migrate-store --to=postgres --apply --resume
+    php artisan jikan:migrate-store --to=postgres --verify-only
+
+Use --to=sqlite for Edge. The default lists catalogue families and counts.
+Repeat --family=anime to restrict the copy. Apply provisions the destination.
+Each batch commits documents and progress together. --max-batches=N pauses
+with exit 3. Verification checks counts and normalized documents. On mismatch
+keep the old backend active and investigate the reported identity. The copy
+does not delete source records or move operational data like queues and locks.
+After verification switch DB_CONNECTION, refresh config and restart workers.
+Reimport search indexes if enabled. Keep the original database for rollback.
