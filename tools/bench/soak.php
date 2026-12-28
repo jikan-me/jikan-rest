@@ -99,5 +99,5 @@ try {
         throw new RuntimeException('Incomplete workload');
     }
 } finally {
-    $store->expire($family,'timestamp',2);
+    $store->expire($family, 'timestamp', 2);
 }
