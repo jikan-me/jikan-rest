@@ -99,6 +99,9 @@ jobs:
       - name: Run PHPUnit suite
         run: vendor/bin/phpunit --no-coverage
 
+      - name: Verify Standard Mongo installer
+        run: script/test-profiles mongodb
+
       - name: Show logs on failure
         if: failure()
         run: |
@@ -375,6 +378,7 @@ jobs:
       - run: php artisan jikan:prepare-store
       - run: php artisan jikan:doctor --json
       - run: vendor/bin/phpunit --no-coverage
+      - run: script/test-profiles ${{ matrix.store }}
 
   edge:
     runs-on: ubuntu-latest

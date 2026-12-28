@@ -5,13 +5,15 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # PHP: $PHP_BIN, else the gitignored local wrapper tools/dev/php, else php on PATH.
 if [[ -n "${PHP_BIN:-}" ]]; then PHP="$PHP_BIN"; elif [[ -x "$PWD/tools/dev/php" ]]; then PHP="$PWD/tools/dev/php"; else PHP="$(command -v php)"; fi
 SERVER="${SERVER:-swoole}"
-./install.sh --check >/dev/null
+workers=()
+if grep -q '^JIKAN_PROFILE=edge$' .env 2>/dev/null; then workers=(--workers=1); fi
+"$PHP" artisan jikan:doctor --config-only
 case "$SERVER" in
   serve)      exec "$PHP" artisan serve --host=127.0.0.1 --port=8000 ;;
-  swoole)     exec env OCTANE_SERVER=swoole "$PHP" artisan octane:start --server=swoole --port=8000 ;;
+  swoole)     exec env OCTANE_SERVER=swoole "$PHP" artisan octane:start --server=swoole --port=8000 "${workers[@]}" ;;
   frankenphp)
     FDIR="${FPHP_DIR:-/tmp/frankenphp}"
     export PATH="$FDIR:$PATH"
-    exec env OCTANE_SERVER=frankenphp "$PHP" artisan octane:start --server=frankenphp --port=8000 ;;
+    exec env OCTANE_SERVER=frankenphp "$PHP" artisan octane:start --server=frankenphp --port=8000 "${workers[@]}" ;;
   *) echo "SERVER=$SERVER not in {serve,swoole,frankenphp}"; exit 2 ;;
 esac

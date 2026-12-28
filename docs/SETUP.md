@@ -1,5 +1,31 @@
 # Setup Guide — jikan-rest (Laravel 13)
 
+## Deployment profiles
+
+Run ./install.sh on a terminal for guided setup. Explicit profile selections
+save a private .env backup on reconfiguration. External environment variables
+take precedence over .env.
+
+| Profile | Native command | Requirements |
+| --- | --- | --- |
+| Edge | ./install.sh --profile=edge --yes | pdo_sqlite, SQLite 3.45+, writable local storage |
+| Standard (default) | ./install.sh --profile=standard --yes | MongoDB 8 |
+| Standard PostgreSQL | ./install.sh --profile=standard --database=pgsql --yes | pdo_pgsql, PostgreSQL 16+ |
+
+All profiles require the PHP extensions below including ext-mongodb for
+serialization. Start with script/server or use --server serve at install
+time and SERVER=serve script/server for a development runtime. Edge uses
+one worker and native FTS5. Standard accepts --search=none, typesense or
+meilisearch. Set service credentials before installation. The installer
+prepares SQL tables, checks connectivity and reports catalogue size.
+Run a search import after switching engines. Switching profiles does not copy
+or delete existing data. See [SQL and migration instructions](SQL.md).
+
+For a self-contained Edge container run
+docker compose -f docker-compose.edge.yml up --build -d. Supply a persistent
+APP_KEY and keep the named volume. The API binds to loopback port 8080.
+The default docker-compose.yml remains the MongoDB Standard stack.
+
 This checkout runs **without Docker** (native PHP/Mongo) or **with Docker** (see `docs/DOCKER.md`).
 It targets Laravel 13, PHP 8.4, MongoDB; Octane is the production runtime (Swoole default,
 FrankenPHP opt-in), search is Laravel Scout (Typesense **or** the Mongo `$text` fallback).

@@ -30,3 +30,5 @@ typesense_api_key.txt
 .phpunit.result.cache
 .env
 docker-compose.yml
+.env.backup.*
+database/*.sqlite*
