@@ -8,16 +8,18 @@ mismatch tests in the existing live Typesense job. No change to master.
 ## Proposed order after separate approval
 
 1. Keep laravel-12 as the target. Review #632, #633, #636 and #637 in order.
-2. Review #640, then #641 through #646 in numeric order. Back up the existing
-   store and test a restore before enabling any migration.
-3. Review #647 through #652 in order. Reimport the Scout media indexes
-   and verify representative multilingual queries.
-4. Review #653 through #658 in order. Select the matching Composer profile
-   and refresh package discovery, route and configuration caches.
-5. Rebase #634 onto the resulting line, applying this branch's conflict
-   resolutions. Carry the upgrade drill and this plan forward separately.
-   Close the rehearsal without merging duplicate code. Review the independent
-   contributor branch #635 separately before including its search changes.
+2. Review #640 and the consolidated P5 storage changes in #660. Back up the
+   existing store and test a restore before enabling any migration.
+3. Review P6 in #661. Reimport the Scout media indexes and verify
+   representative multilingual queries.
+4. Review P7 in #662. Select the matching Composer profile and refresh
+   package discovery, route and configuration caches. This phase contains
+   the #634 hydration guard as a squash. Review that change once and retire
+   the duplicate delivery separately after approval. Review contributor
+   branch #635 separately before including its search changes.
+
+The previous #641 through #659 drafts are retained as commit and discussion
+history. Do not integrate those individually.
 
 After each change retarget the next dependent PR and require a new green
 run on the intended base. Prefer retaining ancestry when integrating the
