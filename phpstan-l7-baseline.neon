@@ -1,84 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Parameter \#1 \$string of method Illuminate\\Console\\Command\:\:line\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/DataQuality.php
-
-		-
-			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Console/Commands/Indexer/AnimeIndexer.php
-
-		-
-			message: '#^Parameter \#2 \$contents of static method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:put\(\) expects Illuminate\\Http\\File\|Illuminate\\Http\\UploadedFile\|Psr\\Http\\Message\\StreamInterface\|resource\|string, string\|false given\.$#'
-			identifier: argument.type
-			count: 3
-			path: app/Console/Commands/Indexer/AnimeIndexer.php
-
-		-
-			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/Indexer/AnimeSweepIndexer.php
-
-		-
-			message: '#^Parameter \#2 \$contents of static method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:put\(\) expects Illuminate\\Http\\File\|Illuminate\\Http\\UploadedFile\|Psr\\Http\\Message\\StreamInterface\|resource\|string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/Indexer/AnimeSweepIndexer.php
-
-		-
-			message: '#^Parameter \#1 \$string of method Illuminate\\Console\\Command\:\:line\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/Indexer/IndexerStatus.php
-
-		-
-			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Console/Commands/Indexer/MangaIndexer.php
-
-		-
-			message: '#^Parameter \#2 \$contents of static method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:put\(\) expects Illuminate\\Http\\File\|Illuminate\\Http\\UploadedFile\|Psr\\Http\\Message\\StreamInterface\|resource\|string, string\|false given\.$#'
-			identifier: argument.type
-			count: 3
-			path: app/Console/Commands/Indexer/MangaIndexer.php
-
-		-
-			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/Indexer/MangaSweepIndexer.php
-
-		-
-			message: '#^Parameter \#2 \$contents of static method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:put\(\) expects Illuminate\\Http\\File\|Illuminate\\Http\\UploadedFile\|Psr\\Http\\Message\\StreamInterface\|resource\|string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/Indexer/MangaSweepIndexer.php
-
-		-
-			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/Indexer/ProducersIndexer.php
-
-		-
-			message: '#^Parameter \#2 \$contents of static method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:put\(\) expects Illuminate\\Http\\File\|Illuminate\\Http\\UploadedFile\|Psr\\Http\\Message\\StreamInterface\|resource\|string, string\|false given\.$#'
-			identifier: argument.type
-			count: 3
-			path: app/Console/Commands/Indexer/ProducersIndexer.php
-
-		-
-			message: '#^Parameter \#1 \$string of method Illuminate\\Console\\Command\:\:line\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/SearchDoctor.php
-
-		-
 			message: '#^Method App\\Dto\\QueryAnimeListOfUserCommand\:\:toJikanParserRequest\(\) should return Jikan\\Request\\User\\UserAnimeListRequest but returns Jikan\\Request\\User\\UserAnimeListRequest\|Jikan\\Request\\User\\UserMangaListRequest\.$#'
 			identifier: return.type
 			count: 1
@@ -389,18 +311,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Services/JikanUserListRequestMapperService.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\|Laravel\\Scout\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:jikanPaginate\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/ScoutBuilderPaginatorService.php
-
-		-
-			message: '#^Method App\\Services\\SearchServiceBase\:\:query\(\) should return Illuminate\\Database\\Eloquent\\Builder\|Laravel\\Scout\\Builder but returns Illuminate\\Contracts\\Database\\Query\\Builder\<App\\JikanApiModel\>\|Laravel\\Scout\\Builder\<App\\JikanApiModel\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/SearchServiceBase.php
 
 		-
 			message: '#^Parameter \#2 \$string of function explode expects string, array\<string\>\|string given\.$#'

@@ -4,6 +4,8 @@ includes:
     - phpstan-l7-baseline.neon
 
 parameters:
+    stubFiles:
+        - tools/scout.stub
     paths:
         - app
 

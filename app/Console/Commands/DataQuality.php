@@ -52,7 +52,7 @@ class DataQuality extends Command
 
         if ($writeBaseline = $this->option('write-baseline')) {
             $checks = collect($this->issues)->mapWithKeys(fn (array $issue): array => [$issue['check'] => $issue['count']])->all();
-            file_put_contents($writeBaseline, json_encode(['checks' => $checks], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
+            file_put_contents($writeBaseline, json_encode(['checks' => $checks], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
             $this->info("Baseline written to {$writeBaseline}.");
 
             return 0;
@@ -74,7 +74,7 @@ class DataQuality extends Command
         }
 
         if ($this->option('json')) {
-            $this->line(json_encode($this->issues, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            $this->line(json_encode($this->issues, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
         } elseif ($this->issues === []) {
             $this->info('No data-quality issues found.');
         } else {

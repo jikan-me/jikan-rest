@@ -12,7 +12,7 @@ use Laravel\Scout\Builder;
 interface QueryBuilderPaginatorService
 {
     /**
-     * @param  \Illuminate\Database\Eloquent\Builder<Model>|Builder<Model>  $builder
+     * @param  \Illuminate\Database\Eloquent\Builder<covariant Model>|Builder<covariant Model>  $builder
      * @return \Illuminate\Pagination\LengthAwarePaginator<int, mixed>
      */
     public function paginate(\Illuminate\Database\Eloquent\Builder|Builder $builder, ?int $limit = null, ?int $page = null): LengthAwarePaginator;

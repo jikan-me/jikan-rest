@@ -36,7 +36,7 @@ class IndexerStatus extends Command
         ];
 
         if ($this->option('json')) {
-            $this->line(json_encode($status, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            $this->line(json_encode($status, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
 
             return 0;
         }

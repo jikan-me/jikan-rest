@@ -1141,18 +1141,6 @@ parameters:
 			path: app/Services/DefaultPrivateFieldMapperService.php
 
 		-
-			message: '#^Method App\\Services\\DefaultQueryBuilderService\:\:__construct\(\) has Exception in PHPDoc @throws tag but it''s not thrown\.$#'
-			identifier: throws.unusedType
-			count: 1
-			path: app/Services/DefaultQueryBuilderService.php
-
-		-
-			message: '#^Method App\\Services\\DefaultQueryBuilderService\:\:query\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Services/DefaultQueryBuilderService.php
-
-		-
 			message: '#^Method App\\Services\\DefaultScoutSearchService\:\:__construct\(\) has parameter \$repository with generic interface App\\Contracts\\Repository but does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
@@ -1163,12 +1151,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: app/Services/DefaultScoutSearchService.php
-
-		-
-			message: '#^Method App\\Services\\MongoSearchService\:\:search\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Services/MongoSearchService.php
 
 		-
 			message: '#^PHPDoc tag @var with type MongoDB\\Laravel\\Query\\Builder is not subtype of native type Illuminate\\Database\\Eloquent\\Builder\|Laravel\\Scout\\Builder\.$#'
@@ -1189,12 +1171,6 @@ parameters:
 			path: app/Services/PrivateFieldMapperService.php
 
 		-
-			message: '#^Method App\\Services\\QueryBuilderService\:\:query\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Services/QueryBuilderService.php
-
-		-
 			message: '#^Method App\\Services\\ScoutSearchService\:\:search\(\) return type with generic class Laravel\\Scout\\Builder does not specify its types\: TModel$#'
 			identifier: missingType.generics
 			count: 1
@@ -1205,90 +1181,6 @@ parameters:
 			identifier: parameter.notFound
 			count: 1
 			path: app/Services/ScoutSearchService.php
-
-		-
-			message: '#^Method App\\Services\\SearchEngineSearchService\:\:__construct\(\) has parameter \$repository with generic interface App\\Contracts\\Repository but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Services/SearchEngineSearchService.php
-
-		-
-			message: '#^Method App\\Services\\SearchEngineSearchService\:\:search\(\) never returns Illuminate\\Database\\Eloquent\\Builder so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: app/Services/SearchEngineSearchService.php
-
-		-
-			message: '#^Method App\\Services\\SearchEngineSearchService\:\:search\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Services/SearchEngineSearchService.php
-
-		-
-			message: '#^Method App\\Services\\SearchEngineSearchService\:\:search\(\) return type with generic class Laravel\\Scout\\Builder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Services/SearchEngineSearchService.php
-
-		-
-			message: '#^Method App\\Services\\SearchService\:\:query\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Services/SearchService.php
-
-		-
-			message: '#^Method App\\Services\\SearchService\:\:query\(\) return type with generic class Laravel\\Scout\\Builder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Services/SearchService.php
-
-		-
-			message: '#^Method App\\Services\\SearchService\:\:search\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Services/SearchService.php
-
-		-
-			message: '#^Method App\\Services\\SearchService\:\:search\(\) return type with generic class Laravel\\Scout\\Builder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Services/SearchService.php
-
-		-
-			message: '#^Method App\\Services\\SearchService\:\:setFilterParameters\(\) has parameter \$requestParameters with generic class Illuminate\\Support\\Collection but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Services/SearchService.php
-
-		-
-			message: '#^Method App\\Services\\SearchServiceBase\:\:__construct\(\) has parameter \$repository with generic interface App\\Contracts\\Repository but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Services/SearchServiceBase.php
-
-		-
-			message: '#^Method App\\Services\\SearchServiceBase\:\:query\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Services/SearchServiceBase.php
-
-		-
-			message: '#^Method App\\Services\\SearchServiceBase\:\:query\(\) return type with generic class Laravel\\Scout\\Builder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Services/SearchServiceBase.php
-
-		-
-			message: '#^Method App\\Services\\SearchServiceBase\:\:setFilterParameters\(\) has parameter \$requestParameters with generic class Illuminate\\Support\\Collection but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Services/SearchServiceBase.php
-
-		-
-			message: '#^Property App\\Services\\SearchServiceBase\:\:\$filterParameters with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Services/SearchServiceBase.php
 
 		-
 			message: '#^Call to function is_null\(\) with null will always evaluate to true\.$#'

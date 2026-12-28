@@ -77,13 +77,10 @@ class MangaSweepIndexer extends Command
     {
         $this->info("Fetching MAL ID Cache https://raw.githubusercontent.com/purarue/mal-id-cache/master/cache/manga_cache.json...\n");
 
-        $ids = json_decode(
-            file_get_contents('https://raw.githubusercontent.com/purarue/mal-id-cache/master/cache/manga_cache.json'),
-            true
-        );
+        $ids = IndexSource::read('https://raw.githubusercontent.com/purarue/mal-id-cache/master/cache/manga_cache.json');
 
         $ids = array_merge($ids['sfw'], $ids['nsfw']);
-        Storage::put('indexer/manga_mal_id_sweep.json', json_encode($ids));
+        Storage::put('indexer/manga_mal_id_sweep.json', json_encode($ids, JSON_THROW_ON_ERROR));
 
         return json_decode(Storage::get('indexer/manga_mal_id_sweep.json'));
     }

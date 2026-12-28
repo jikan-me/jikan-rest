@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Allow removal and count reductions only, compared with the PR base."""
+from collections import Counter
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+def entries(text):
+    rows = Counter()
+    header, *blocks = re.split(r"(?m)^\s*-\s*$", text)
+    if header.split() != ["parameters:", "ignoreErrors:"]:
+        sys.exit("Unexpected PHPStan baseline header")
+    for block in blocks:
+        fields = [line.strip() for line in block.splitlines() if line.strip()]
+        count = [line for line in fields if line.startswith("count:")]
+        if len(count) != 1 or not re.fullmatch(r"count: [1-9][0-9]*", count[0]):
+            sys.exit("Expected a positive baseline count")
+        fields.remove(count[0])
+        rows[tuple(fields)] += int(count[0].split()[1])
+    return rows
+
+
+for name in ("phpstan-baseline.neon", "phpstan-l7-baseline.neon"):
+    previous = subprocess.check_output(["git", "show", sys.argv[1]+":"+name], text=True)
+    old = entries(previous)
+    new = entries(Path(name).read_text())
+    print(name, sum(old.values()), "->", sum(new.values()))
+    if new - old:
+        sys.exit(f"New or increased PHPStan exceptions: {new - old}")
