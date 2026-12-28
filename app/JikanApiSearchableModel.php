@@ -180,6 +180,8 @@ abstract class JikanApiSearchableModel extends JikanApiModel
             }
         }
         $aliases = array_merge($aliases, (array) $this->getAttribute('title_synonyms'));
+        // Also index the literal Japanese title outside the locale-specific tokenizer.
+        $aliases[] = $this->getAttribute('title_japanese');
         $names = [];
         foreach ($aliases as $value) {
             if (is_string($value) && trim($value) !== '') {
