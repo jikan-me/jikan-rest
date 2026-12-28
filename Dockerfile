@@ -115,6 +115,7 @@ RUN set -eux \
     && chmod -R a+w storage/ bootstrap/cache \
     && chmod +x /app/docker-entrypoint.sh
 
+ENV REQUEST_LOG_JSON=true LOG_CHANNEL=json JSON_LOG_STREAM=php://stderr
 EXPOSE 8080
 
 # GET /up (routes/api.php) returns a bare 200 "OK" with no DB dependency —

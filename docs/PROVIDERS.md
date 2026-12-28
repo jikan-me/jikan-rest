@@ -82,3 +82,57 @@ curl http://127.0.0.1:8000/up
 ## Related
 - `docs/SETUP.md` (installer + manual steps) · `docs/DOCKER.md` (container path) ·
   `docs/LOCAL_SETUP.md` (dev-box specifics) · `.backend-suite/` (audits) · `docs/UPSTREAM_ISSUES.md`.
+## Production checks
+
+Run `php artisan jikan:doctor --config-only` before starting native Octane.
+The Docker entrypoint runs this check after caching configuration. Native HTTP
+boot also validates required settings. Invalid application keys, MongoDB settings,
+unconfigured cache or queue drivers and invalid active Typesense settings block
+startup. A network outage does not. CLI repair commands remain available.
+
+Run `php artisan jikan:doctor --json` for the full report. It pings MongoDB,
+reads migration names, probes the cache and queue and runs search:doctor if
+Typesense is active. Exit 1 indicates invalid settings or a failed check.
+Pending migrations are informational. A null list means the check did not run
+or could not read MongoDB. The output omits connection strings and keys.
+
+### Logs and monitoring
+
+The image sets `REQUEST_LOG_JSON=true LOG_CHANNEL=json` and writes JSON to
+the container's stderr to avoid Octane's console prefix. Native CLI deployments can
+use the same settings with the default stdout stream. For file logging use
+`LOG_CHANNEL=daily`. Request logging covers v4 and MCP independently of metrics.
+Each http.request event carries a generated request_id (also returned as
+X-Request-ID), route or bounded tool name, status, duration_us, cache outcome and
+provider names. Request bodies, query strings and credentials are excluded.
+
+With a separate METRICS_API_KEY, configure Prometheus to scrape the internal
+HTTPS endpoint with bearer authorization. For example, within scrape_configs:
+
+```yaml
+- job_name: jikan
+  scheme: https
+  metrics_path: /metrics
+  params:
+    format: [prometheus]
+  authorization:
+    credentials_file: /run/secrets/jikan-metrics
+  static_configs:
+    - targets: ['jikan.internal:443']
+```
+
+The route counters are jikan_requests_total, jikan_errors_total,
+jikan_duration_seconds_total, jikan_response_bytes_total, jikan_cache_hits_total,
+jikan_cache_misses_total and jikan_cache_stale_total. The optional
+jikan_search_document_gap gauge uses a model label. See [metrics](MCP.md#request-metrics)
+for sampling limits and the existing JSON format.
+
+### Repeatable loopback checks
+
+With a local server running, execute `script/http-smoke --port 8000` for the CI
+workload. For a longer test on a disposable database seeded with anime 1 and 2,
+add `--fixtures --clients 8 --rounds 1000`. Record container memory at intervals
+using `docker stats --no-stream` and compare worker PIDs before and after.
+The script checks statuses, manifest contents and, with fixtures, ordering and
+selected fields. It reports throughput, median and p95 without a hardware-specific
+timing threshold.

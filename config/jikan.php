@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'db_host' => env('DB_HOST', 'localhost'),
+    'db_port' => env('DB_PORT', 27017),
+    'update_channel' => env('JIKAN_UPDATE_CHANNEL', 'stable'),
+    'request_json' => env('REQUEST_LOG_JSON', false),
     'metrics_token' => env('METRICS_API_KEY'),
     'metrics_store' => env('METRICS_STORE', 'file'),
     'metrics_stderr' => env('METRICS_STDERR', false),

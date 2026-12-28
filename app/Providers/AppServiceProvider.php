@@ -21,6 +21,7 @@ use App\Macros\CollectionOffsetGetFirst;
 use App\Macros\ResponseJikanCacheFlags;
 use App\Macros\To2dArrayWithDottedKeys;
 use App\Mixins\ScoutBuilderMixin;
+use App\Operations\Readiness;
 use App\Repositories\AnimeGenresRepository;
 use App\Repositories\DefaultAnimeRepository;
 use App\Repositories\DefaultCharacterRepository;
@@ -81,6 +82,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (!$this->app->runningInConsole() && ($invalid = Readiness::invalid())) {
+            throw new \RuntimeException('Invalid required settings: '.implode(', ', $invalid));
+        }
         // Lazy loading, silently discarded attributes and reads of missing attributes
         // throw outside production; production keeps the lenient behaviour. The
         // discarded-attributes check is what exposed Profile::$fillable lacking

@@ -3,8 +3,11 @@
 namespace App\Console\Commands\Indexer;
 
 use Illuminate\Console\Command;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use RuntimeException;
 
 class IncrementalIndexer extends Command
 {
@@ -34,138 +37,109 @@ class IncrementalIndexer extends Command
         ];
     }
 
-    /**
-     * @return array{0: string, 1: string}
-     */
-    private function getExistingIds(string $mediaType): array
+    /** @return list<int> */
+    private function ids(mixed $values): array
     {
-        $existingIdsHash = '';
-        $existingIdsRaw = '';
-
-        if (Storage::exists("indexer/incremental/$mediaType.json")) {
-            $existingIdsRaw = Storage::get("indexer/incremental/$mediaType.json");
-            $existingIdsHash = sha1($existingIdsRaw);
+        if (!is_array($values)) {
+            throw new RuntimeException('Missing ID list.');
         }
-
-        return [$existingIdsHash, $existingIdsRaw];
-    }
-
-    /**
-     * @return array<string, array<int, int>>
-     */
-    private function getIdsToFetch(string $mediaType): array
-    {
-        $idsToFetch = [];
-        [$existingIdsHash, $existingIdsRaw] = $this->getExistingIds($mediaType);
-
-        if ($this->cancelled) {
-            return [];
-        }
-
-        $newIdsRaw = file_get_contents("https://raw.githubusercontent.com/purarue/mal-id-cache/master/cache/{$mediaType}_cache.json");
-        $newIdsHash = sha1($newIdsRaw);
-
-        /** @noinspection PhpConditionAlreadyCheckedInspection */
-        if ($this->cancelled) {
-            return [];
-        }
-
-        if ($newIdsHash !== $existingIdsHash) {
-            $newIds = json_decode($newIdsRaw, true);
-            $existingIds = json_decode($existingIdsRaw, true);
-
-            if (is_null($existingIds) || count($existingIds) === 0) {
-                $idsToFetch = $newIds;
-            } else {
-                foreach (['sfw', 'nsfw'] as $t) {
-                    $idsToFetch[$t] = array_diff($newIds[$t], $existingIds[$t]);
-                }
+        $ids = [];
+        foreach ($values as $value) {
+            if ((!is_int($value) && !is_string($value)) || !ctype_digit((string) $value) || (int) $value < 1) {
+                throw new RuntimeException('Invalid ID in indexer state.');
             }
-
-            Storage::put("indexer/incremental/$mediaType.json.tmp", $newIdsRaw);
+            $ids[] = (int) $value;
         }
 
-        return $idsToFetch;
+        return $ids;
     }
 
-    /**
-     * @return array<int, int>
-     */
-    private function getFailedIdsToFetch(string $mediaType): array
+    /** @return list<int> */
+    private function snapshot(string $raw): array
     {
-        return json_decode(Storage::get("indexer/incremental/{$mediaType}_failed.json"));
+        $data = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+
+        return array_values(array_unique(array_merge($this->ids($data['sfw'] ?? null), $this->ids($data['nsfw'] ?? null))));
     }
 
-    /**
-     * @param  array<string, array<int, int>>  $idsToFetch
-     */
-    private function fetchIds(string $mediaType, array $idsToFetch, bool $resume): void
+    private function save(string $file, string $data): void
     {
+        if (!Storage::put($file.'.writing', $data) || !Storage::move($file.'.writing', $file)) {
+            throw new RuntimeException('Unable to checkpoint indexer state.');
+        }
+    }
+
+    private function runMedia(string $media): void
+    {
+        $base = "indexer/incremental/$media";
+        $failed = $base.'_failed.json';
+        $cursor = $base.'_resume.save';
+        $pending = $base.'.json.tmp';
+        $retry = $this->option('failed');
+        $errors = Storage::exists($failed) ? $this->ids(json_decode((string) Storage::get($failed), true, 512, JSON_THROW_ON_ERROR)) : [];
+        $errors = array_fill_keys($errors, true);
         $index = 0;
-        $success = [];
-        $failedIds = [];
-        // `$idsToFetch` is ['sfw' => [...], 'nsfw' => [...]]; count the ids, not the keys.
-        $ids = array_merge($idsToFetch['sfw'] ?? [], $idsToFetch['nsfw'] ?? []);
-        $idCount = count($ids);
-        if ($resume && Storage::exists("indexer/incremental/{$mediaType}_resume.save")) {
-            $index = (int) Storage::get("indexer/incremental/{$mediaType}_resume.save");
-            $this->info("Resuming from index: $index");
-        }
+        if ($retry) {
+            $ids = array_keys($errors);
+        } else {
+            $old = Storage::exists($base.'.json') ? $this->snapshot((string) Storage::get($base.'.json')) : [];
+            if ($this->option('resume')) {
+                if (!Storage::exists($pending)) {
+                    $this->warn("No pending snapshot for $media.");
 
-        if ($index > 0 && !isset($ids[$index])) {
+                    return;
+                }
+                $raw = (string) Storage::get($pending);
+                $index = max(0, (int) Storage::get($cursor));
+            } else {
+                $raw = Http::timeout(30)->get("https://raw.githubusercontent.com/purarue/mal-id-cache/master/cache/{$media}_cache.json")->throw()->body();
+            }
+            $ids = array_values(array_diff($this->snapshot($raw), $old));
+            if (!$this->option('resume')) {
+                $this->save($cursor, '0');
+                $this->save($pending, $raw);
+            }
+        }
+        $count = count($ids);
+        if ($index > $count) {
             $index = 0;
-            $this->warn('Invalid index; set back to 0');
         }
-
-        Storage::put("indexer/incremental/{$mediaType}_resume.save", 0);
-
-        $this->info("$idCount $mediaType entries available");
-
-        for ($i = $index; $i <= ($idCount - 1); $i++) {
+        $this->info("$count $media entries available");
+        for ($i = $index; $i < $count; $i++) {
             if ($this->cancelled) {
                 return;
             }
-
             $id = $ids[$i];
-
-            $url = config('app.url')."/v4/$mediaType/$id";
-            $this->info('Indexing/Updating '.($i + 1)."/$idCount $url [MAL ID: $id]");
-
+            $this->info('Indexing/Updating '.($i + 1)."/$count $media [MAL ID: $id]");
             try {
-                $response = json_decode(file_get_contents($url), true);
-
-                // a 404 means the entry no longer exists upstream: skip quietly
-                if (isset($response['error']) && (int) $response['status'] !== 404) {
-                    $this->error("[SKIPPED] Failed to fetch $url - {$response['error']}");
-                    $failedIds[] = $id;
-                    Storage::put("indexer/incremental/{$mediaType}_failed.json", json_encode($failedIds));
-                } else {
-                    $success[] = $id;
-                }
-            } catch (\Exception) {
-                $this->warn("[SKIPPED] Failed to fetch $url");
-                $failedIds[] = $id;
-                Storage::put("indexer/incremental/{$mediaType}_failed.json", json_encode($failedIds));
+                $response = Http::timeout(60)->get(rtrim(config('app.url'), '/')."/v4/$media/$id");
+                $done = $response->status() === 404 || ($response->ok() && (int) $response->json('data.mal_id') === $id);
+            } catch (ConnectionException) {
+                $done = false;
             }
-
-            Storage::put("indexer/incremental/{$mediaType}_resume.save", $i);
-
-            // --delay: pause between requests so a large crawl does not hammer the API
-            if ($i < $idCount - 1) {
+            if (!$done || isset($errors[$id])) {
+                if ($done) {
+                    unset($errors[$id]);
+                } else {
+                    $errors[$id] = true;
+                    $this->warn("Failed to index $media $id");
+                }
+                $this->save($failed, json_encode(array_keys($errors), JSON_THROW_ON_ERROR));
+            }
+            if (!$retry) {
+                $this->save($cursor, (string) ($i + 1));
+            }
+            if ($i + 1 < $count && !$this->cancelled) {
                 sleep((int) $this->option('delay'));
             }
         }
-
-        Storage::delete("indexer/incremental/{$mediaType}_resume.save");
-
-        $this->info("--- Indexing of $mediaType is complete.");
-        $this->info(count($success).' entries indexed or updated.');
-        if (count($failedIds) > 0) {
-            $this->info(count($failedIds).' entries failed to index or update. Re-run with --failed to requeue failed entries only.');
+        if (!$retry && !$this->cancelled) {
+            if (!Storage::move($pending, $base.'.json')) {
+                throw new RuntimeException('Unable to commit snapshot.');
+            }
+            Storage::delete($cursor);
         }
-
-        // finalize the latest state
-        Storage::move("indexer/incremental/$mediaType.json.tmp", "indexer/incremental/$mediaType.json");
+        $this->info(count($errors).' outstanding failures.');
     }
 
     public function handle(): int
@@ -204,36 +178,16 @@ class IncrementalIndexer extends Command
         }
 
         // we want to handle signals from the OS
-        $this->trap([SIGTERM, SIGQUIT, SIGINT], fn () => $this->cancelled = true);
+        $this->trap([SIGTERM, SIGQUIT, SIGINT], function (int $signal): void {
+            $this->cancelled = true;
+        });
 
-        $resume = $this->option('resume');
-        $onlyFailed = $this->option('failed');
-
-        /**
-         * @var $mediaTypes array
-         */
-        $mediaTypes = $this->argument('mediaType');
-
-        foreach ($mediaTypes as $mediaType) {
-            $idsToFetch = [];
-
-            // if "--failed" option is specified just run the failed ones
-            if ($onlyFailed && Storage::exists("indexer/incremental/{$mediaType}_failed.json")) {
-                $idsToFetch['sfw'] = $this->getFailedIdsToFetch($mediaType);
-            } else {
-                $idsToFetch = $this->getIdsToFetch($mediaType);
-            }
-
+        $this->cancelled = false;
+        foreach ($this->argument('mediaType') as $media) {
+            $this->runMedia($media);
             if ($this->cancelled) {
                 return 127;
             }
-
-            $idCount = array_sum(array_map('count', $idsToFetch));
-            if ($idCount === 0) {
-                continue;
-            }
-
-            $this->fetchIds($mediaType, $idsToFetch, $resume);
         }
 
         return 0;

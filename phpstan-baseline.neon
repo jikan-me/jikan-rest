@@ -67,30 +67,6 @@ parameters:
 			path: app/Console/Commands/Indexer/CurrentSeasonIndexer.php
 
 		-
-			message: '#^If condition is always false\.$#'
-			identifier: if.alwaysFalse
-			count: 1
-			path: app/Console/Commands/Indexer/IncrementalIndexer.php
-
-		-
-			message: '#^PHPDoc tag @var has invalid value \(\$mediaTypes array\)\: Unexpected token "\$mediaTypes", expected type at offset 20 on line 2$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: app/Console/Commands/Indexer/IncrementalIndexer.php
-
-		-
-			message: '#^Parameter \#2 \$callback of method Illuminate\\Console\\Command\:\:trap\(\) expects callable\(int\)\: void, Closure\(\)\: true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/Indexer/IncrementalIndexer.php
-
-		-
-			message: '#^Parameter \#2 \$contents of static method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:put\(\) expects Illuminate\\Http\\File\|Illuminate\\Http\\UploadedFile\|Psr\\Http\\Message\\StreamInterface\|resource\|string, int given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Console/Commands/Indexer/IncrementalIndexer.php
-
-		-
 			message: '#^Parameter \#2 \$contents of static method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:put\(\) expects Illuminate\\Http\\File\|Illuminate\\Http\\UploadedFile\|Psr\\Http\\Message\\StreamInterface\|resource\|string, int given\.$#'
 			identifier: argument.type
 			count: 2

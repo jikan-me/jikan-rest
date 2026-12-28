@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\RequestMetrics;
+use App\Http\Middleware\ValidateBatchIds;
 use App\Providers\SourceHeartbeatProvider;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +20,7 @@ $commonMiddleware = [
     'compress',
     'conditional-cache',
     'select-fields',
+    ValidateBatchIds::class,
     'source-health-monitor',
     'microcaching',
     'cache-ttl',

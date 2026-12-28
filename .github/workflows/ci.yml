@@ -255,6 +255,7 @@ jobs:
           sleep 3
           curl -fsS http://127.0.0.1:8000/llms.txt | head -n 1
           test "$(curl -fsS http://127.0.0.1:8000/v4/ai/manifest.json | grep -c '"tools"')" -ge 1
+          script/http-smoke --port 8000
 
   coverage:
     name: Coverage (xdebug · clover)

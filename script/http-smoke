@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Loopback-only HTTP smoke and soak checks. No upstream fetches."""
+import argparse
+import http.client
+import json
+import statistics
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--port", type=int, default=8000)
+parser.add_argument("--clients", type=int, default=2)
+parser.add_argument("--rounds", type=int, default=4)
+parser.add_argument("--fixtures", action="store_true",
+                    help="Requires synthetic anime 1 and 2 in the isolated test database")
+args = parser.parse_args()
+if not 1 <= args.clients <= 64 or args.rounds < 1:
+    parser.error("Use 1–64 clients and a positive round count")
+cases = [("/up", 200), ("/v4/anime?ids=1,,2", 400),
+         ("/v4/ai/manifest.json", 200)]
+if args.fixtures:
+    cases.append(("/v4/anime?ids=2,1&fields=mal_id,title", 200))
+
+
+def worker(_):
+    conn = http.client.HTTPConnection("127.0.0.1", args.port, timeout=10)
+    timings = []
+    try:
+        for _ in range(args.rounds):
+            for path, expected in cases:
+                start = time.perf_counter()
+                conn.request("GET", path, headers={"Accept": "application/json"})
+                response = conn.getresponse()
+                body = response.read()
+                timings.append(1000 * (time.perf_counter() - start))
+                if response.status != expected:
+                    raise RuntimeError(f"{path} returned {response.status}, expected {expected}")
+                if path.endswith("manifest.json") and not json.loads(body)["tools"]:
+                    raise RuntimeError("Empty tool manifest")
+                if "fields=" in path:
+                    rows = json.loads(body)["data"]
+                    if ([x["mal_id"] for x in rows] != [2, 1]
+                            or any(set(x) != {"mal_id", "title"} for x in rows)):
+                        raise RuntimeError("Incorrect batch ordering or projection")
+    finally:
+        conn.close()
+    return timings
+
+
+start = time.perf_counter()
+with ThreadPoolExecutor(args.clients) as pool:
+    values = [v for batch in pool.map(worker, range(args.clients)) for v in batch]
+elapsed = time.perf_counter() - start
+print(json.dumps({"requests": len(values), "clients": args.clients,
+                  "requests_per_second": round(len(values) / elapsed, 2),
+                  "median_ms": round(statistics.median(values), 2),
+                  "p95_ms": round(statistics.quantiles(values, n=100, method="inclusive")[94], 2)}))
