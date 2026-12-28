@@ -17,6 +17,23 @@ class SearchControllerTest extends TestCase
     use ScoutFlush;
     use SyntheticMongoDbTransaction;
 
+    public function testMalformedBatchListsNeverReturnUnrequestedRecords(): void
+    {
+        Anime::factory()->createOne(['mal_id' => 42]);
+        foreach (['anime', 'manga', 'characters'] as $resource) {
+            foreach (['', ',,', '42,,43', '42,', '0', '99999999999999999999999999'] as $ids) {
+                $this->getJson("/v4/{$resource}?ids={$ids}")->assertBadRequest();
+            }
+        }
+    }
+
+    public function testMalformedFieldSelectionsAreValidationErrors(): void
+    {
+        foreach (['fields[]=title', 'fields=,,,', 'fields=', 'fields=title,,mal_id'] as $query) {
+            $this->getJson('/v4/anime?'.$query)->assertBadRequest();
+        }
+    }
+
     public function testAnimeSearch()
     {
         Anime::factory(3)->create();

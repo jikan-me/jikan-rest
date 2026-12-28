@@ -3,7 +3,6 @@
 namespace App\Console\Commands\Indexer;
 
 use App\Anime;
-use App\Exceptions\Console\FileNotFoundException;
 use App\Manga;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
@@ -102,7 +101,9 @@ class HarvestIndexer extends Command
 
         foreach ($kinds as $k) {
             if ($k === 'producers') {
-                $this->harvestProducers();
+                if (!$this->option('failed')) {
+                    $this->harvestProducers();
+                }
 
                 continue;
             }
@@ -134,8 +135,14 @@ class HarvestIndexer extends Command
         $this->newLine();
         $this->info("== Harvesting {$kind} ==");
 
-        if ($failed && Storage::exists("indexer/indexer_{$key}.failed")) {
-            $this->ids = $this->loadFailed($key);
+        $ledger = new RetryLedger($key, $this->shard, $this->shards, $failed);
+        if ($failed) {
+            $this->ids = $ledger->ids();
+            if ($this->ids === []) {
+                $this->info("No pending retries for {$key}.");
+
+                return;
+            }
         } else {
             $this->ids = $this->storedMalIds($kind);
             if ($kind === 'manga') {
@@ -147,20 +154,20 @@ class HarvestIndexer extends Command
             $this->ids = array_reverse($this->ids);
         }
 
-        if ($resume && Storage::exists("indexer/indexer_{$key}.save")) {
-            $resumePath = $this->shards > 1
-                ? "indexer/indexer_{$key}.shard{$this->shard}.save"
-                : "indexer/indexer_{$key}.save";
-            $index = max((int) Storage::get($resumePath), $index);
-            $this->info("Resuming from index: {$index}");
-        }
-
         $this->ids = array_values($this->ids);
 
-        if ($this->shards > 1) {
+        if (!$failed && $this->shards > 1) {
             $per = (int) ceil(count($this->ids) / $this->shards);
             $this->ids = array_slice($this->ids, $this->shard * $per, $per);
             $this->info("Shard {$this->shard}/{$this->shards}: ".count($this->ids).' entries');
+        }
+
+        $savePath = $this->shards > 1
+            ? "indexer/indexer_{$key}.shard{$this->shard}.save"
+            : "indexer/indexer_{$key}.save";
+        if (!$failed && $resume && Storage::exists($savePath)) {
+            $index = max((int) Storage::get($savePath), $index);
+            $this->info("Resuming from index: {$index}");
         }
 
         if ($index > 0 && !isset($this->ids[$index])) {
@@ -168,15 +175,11 @@ class HarvestIndexer extends Command
             $this->warn('Invalid index; set back to 0');
         }
 
-        $savePath = $this->shards > 1
-            ? "indexer/indexer_{$key}.shard{$this->shard}.save"
-            : "indexer/indexer_{$key}.save";
-        Storage::put($savePath, '0');
-
         $count = count($this->ids);
         $this->info("{$count} stored {$kind} entries to harvest");
         $failedIds = [];
         $done = 0;
+        $completed = [];
 
         for ($i = $index; $i < $count; $i++) {
             if ($limit > 0 && ($i - $index) >= $limit) {
@@ -195,20 +198,33 @@ class HarvestIndexer extends Command
                     $this->harvestSet['people'][$pid] = true;
                 }
                 $done++;
+                $completed[] = $id;
             } catch (\Throwable $e) {
                 echo "[SKIPPED] {$kind}/{$id}: ".substr($e->getMessage(), 0, 120)."\n";
                 $failedIds[] = $id;
-                Storage::put("indexer/indexer_{$key}.failed", json_encode($failedIds));
+                $ledger->failed($id);
             }
 
-            Storage::put($savePath, (string) $i);
-            if ($done > 0 && $done % self::FLUSH_EVERY === 0) {
+            if (count($completed) >= self::FLUSH_EVERY) {
                 $this->flushHarvest();
+                foreach ($completed as $completedId) {
+                    $ledger->succeeded($completedId);
+                }
+                $completed = [];
+                if (!$failed) {
+                    Storage::put($savePath, (string) $i);
+                }
             }
             sleep($delay);
         }
 
-        Storage::delete($savePath);
+        $this->flushHarvest();
+        foreach ($completed as $completedId) {
+            $ledger->succeeded($completedId);
+        }
+        if (!$failed) {
+            Storage::delete($savePath);
+        }
         echo "---------\n{$kind} done. {$done} harvested; ".count($failedIds)." failed (re-run with --failed).\n";
     }
 
@@ -320,7 +336,9 @@ class HarvestIndexer extends Command
         foreach (self::HARVEST_FAMILIES as $family) {
             $ids = array_keys($this->harvestSet[$family]);
             sort($ids, SORT_NUMERIC);
-            Storage::put($this->harvestPath($family), json_encode($ids));
+            if (!Storage::put($this->harvestPath($family), json_encode($ids, JSON_THROW_ON_ERROR))) {
+                throw new \RuntimeException("Cannot save harvested {$family} ids");
+            }
         }
     }
 
@@ -385,17 +403,5 @@ class HarvestIndexer extends Command
             Storage::put("indexer/harvest_{$family}.json", json_encode($merged, JSON_THROW_ON_ERROR));
             $this->info("Merged {$family}: ".count($merged).' ids');
         }
-    }
-
-    /**
-     * @return int[]
-     */
-    private function loadFailed(string $key): array
-    {
-        if (!Storage::exists("indexer/indexer_{$key}.failed")) {
-            throw new FileNotFoundException("indexer/indexer_{$key}.failed does not exist");
-        }
-
-        return array_map('intval', (array) json_decode((string) Storage::get("indexer/indexer_{$key}.failed"), true));
     }
 }
