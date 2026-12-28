@@ -89,4 +89,25 @@ final class DataQualityCommandTest extends TestCase
 
         @unlink($path);
     }
+
+    public function test_alias_checks_are_opt_in_typed_and_read_only(): void
+    {
+        DB::table('anime')->insert([
+            'mal_id' => 789, 'title' => 'CowboyBebop', 'title_english' => 'Correct', 'title_japanese' => '０',
+            'titles' => [
+                ['type' => 'Default', 'title' => 'Cowboy Bebop!'],
+                ['type' => 'English', 'title' => 'Another'],
+                ['type' => 'English', 'title' => 'CORRECT'],
+                ['type' => 'Japanese', 'title' => '0'],
+            ],
+        ]);
+        DB::table('manga')->insert([
+            'mal_id' => 790, 'title' => 'Monster', 'title_english' => 'Zero',
+            'titles' => [['type' => 'English', 'title' => 'Monster'], ['type' => 'Default', 'title' => 'Zero']],
+        ]);
+        $this->assertSame(0, Artisan::call('jikan:data-quality', ['--json' => true]));
+        $this->assertSame(1, Artisan::call('jikan:data-quality', ['--aliases' => true, '--json' => true, '--limit' => 1]));
+        $this->assertSame([['check' => 'alias_mismatch:manga.titles', 'count' => 2, 'sample' => [['source' => 790, 'field' => 'title_english']]]], json_decode(Artisan::output(), true));
+        $this->assertSame('Zero', DB::table('manga')->where('mal_id', 790)->value('title_english'));
+    }
 }
