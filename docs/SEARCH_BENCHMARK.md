@@ -94,3 +94,15 @@ numeric-title collision, no-hit.
 Known failure: the very short query `cow` ranks the expected title at position
 8. It is reported but not a gate failure because it is not an exact case; the
 relevance thresholds still pass.
+
+## Storage regression gate
+
+On PRs with DocumentStore in the base, MongoDB, PostgreSQL and SQLite jobs
+run the same point-read workload against both revisions. Each uses an isolated
+random family in a testing database. One warm-up precedes five 400-read
+samples. Compare median p95 latency (+60%), throughput (−35%) and PHP peak
+allocated memory (+30%). A metric with base variation above 20% is reported
+without blocking. Download store-* artifacts for raw samples. To reproduce,
+run APP_ENV=testing php tools/bench/store.php [checkout] for each checkout
+with installed dependencies and prepared throwaway databases. Save the JSON
+and run python3 tools/bench/compare.py base.json head.json.
