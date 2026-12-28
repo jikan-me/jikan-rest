@@ -15,7 +15,7 @@ upgrade. Plan a fresh image/environment rather than an in-place `composer update
 | MongoDB PHP extension | 1.x | **`ext-mongodb` 2.x, ≥ 2.5** (required by `mongodb/mongodb` 2.5 / `mongodb/laravel-mongodb` ^5) |
 | Framework | Lumen 9 | Laravel 13 (`laravel/framework` ^13.0) |
 | HTTP server | `lumen-roadrunner`, RoadRunner 2.12.3 | Laravel Octane ^2 on **Swoole** (`ext-swoole` 6.x, built into the image); `ext-pcntl` is required (the image also installs `ext-sockets` and `ext-brotli`). RoadRunner is no longer supported. |
-| MongoDB server | `mongo:focal` in compose | **`mongo:8.0`** (`docker-compose.yml`; the supported target). CI temporarily runs `mongo:7.0` because 8.0.34 and earlier refuse to start on GitHub runners' kernels ([SERVER-121912](https://jira.mongodb.org/browse/SERVER-121912)); it moves back to 8.0 once 8.0.35 is published |
+| MongoDB server | `mongo:focal` in compose | **`mongo:8.0`** (`docker-compose.yml`; the supported target). CI runs the same image. On Linux kernel 6.19+ use 8.0.37 or newer ([SERVER-121912](https://jira.mongodb.org/browse/SERVER-121912)) |
 | Typesense (optional) | 0.24.1 | 27.0 (`docker-compose.typesense.yml`, `typesense/typesense-php` ^6); search is off by default (`SCOUT_DRIVER=null`) |
 | Parser | jikan-me/jikan 4.x | jikan-me/jikan v5.0.0 (^5.0) |
 

@@ -23,7 +23,7 @@
         "laravel/scout": "^11.0",
         "league/flysystem": "^3.0",
         "mongodb/laravel-mongodb": "^5.0",
-        "predis/predis": "^2.3",
+        "predis/predis": "^3.8",
         "sentry/sentry-laravel": "^4.0",
         "spatie/laravel-data": "^4.0",
         "spatie/laravel-enum": "^3.3",
