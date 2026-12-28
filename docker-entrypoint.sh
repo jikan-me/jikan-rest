@@ -26,6 +26,7 @@ fi
 # Cache config now that runtime env + (optionally) injected secrets are in the
 # .env file — baking it at image build time would freeze per-deployment values.
 php /app/artisan config:cache
+php /app/artisan jikan:doctor --config-only
 
 # Run the Laravel scheduler in the background (supercronic).
 if [ -f /etc/supercronic/laravel ] ; then

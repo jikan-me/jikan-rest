@@ -1,6 +1,10 @@
 # Updater design (proposal)
 
-Status: proposal, no code. Intended to land as `docs/UPDATER.md` and a tracking issue after #614.
+Status: version reporting and read-only checks are implemented. The mutation and rollback steps below remain proposals.
+
+Run `php artisan jikan:version` to inspect APP_VERSION and providers.
+`php artisan jikan:update --check` compares it with the highest eligible version in the latest 100 GitHub releases. Stable excludes prereleases. Beta accepts both. Exit 1 means behind, 2 means invalid input or an unavailable check.
+`php artisan jikan:update --preview` lists local database/migrations files absent from the configured MongoDB migrations collection. Combine the flags to do both. The preview cannot inspect files absent from the checkout. Neither command applies changes.
 
 ## Goal
 

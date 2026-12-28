@@ -143,3 +143,13 @@ php artisan indexer:harvest --resume --delay=2
 
 ---
 _Last updated: 2026-10-13_
+
+### Incremental recovery
+
+Use one writer per media type. A normal `indexer:incremental anime` run saves
+the new upstream snapshot before processing and advances the cursor after
+each item. Use `--resume` to continue that snapshot. A fresh run replaces it.
+Use `--failed` for recorded failures only. Both options do nothing if their
+input is absent. Retry runs preserve pending progress. HTTP 404 retires the ID,
+while malformed or mismatched responses and transient errors stay in the retry
+list. Check the outstanding failure count after each run.
