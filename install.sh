@@ -71,7 +71,6 @@ is_tty() { [[ -t 0 && -t 1 ]]; }
 
 # Prompt helper: ask=1 (because interactive), returns 0/1 and echoes the value.
 ask_yn() { # $1 prompt  $2 default(y|n)  -> sets REPLY_YN
-  if [[ "$YES" == "1" ]] || ! is_tty; then REPLY_YN="$2"; return 0; fi
   local def="$2" hint="$2"
   [[ "$def" == "y" ]] && hint="Y/n" || hint="y/N"
   local a
@@ -83,14 +82,14 @@ ask_yn() { # $1 prompt  $2 default(y|n)  -> sets REPLY_YN
 }
 
 ask_list() { # $1 prompt  $2 choices-comma  $3 default  -> REPLY_LIST
-  if [[ "$YES" == "1" ]] || ! is_tty; then REPLY_LIST="$3"; return 0; fi
   local a
   printf '  %s\n' "$1"
-  local IFS=',' names=($2)
+  local -a names
+  IFS="," read -ra names <<< "$2"
   for i in "${!names[@]}"; do printf '    [%s] %s\n' "$((i+1))" "${names[$i]}"; done
   read -rp "    choose [${3}]: " a || true
   a="${a:-}"
-  if [[ "$a" =~ ^[0-9]+$ ]] && (( a >= 1 && a <= ${#names[@]} )); then
+  if [[ "$a" =~ ^[1-9][0-9]*$ ]] && (( a >= 1 && a <= ${#names[@]} )); then
     REPLY_LIST="${names[$((a-1))]}"
   else
     REPLY_LIST="$3"
