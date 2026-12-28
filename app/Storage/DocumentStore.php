@@ -10,7 +10,8 @@ interface DocumentStore
     /** @param class-string<Model>|string $family */
     public function query(string $family): Builder;
 
-    /** @return array<string,mixed>|null */
+    /** @return array<string,mixed>|null
+     * @phpstan-impure */
     public function find(string $family, string $key, int|string $id): ?array;
 
     /** @param list<int|string> $ids
