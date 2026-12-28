@@ -22,3 +22,25 @@ pointer in storage/app/search-generations. Share that persistent directory
 and a lock cache across instances. Keep previous indexes for --apply --rollback.
 Only switch back to a known good generation. First-time builds with no prior
 index have no rollback target. Remove unused generations manually after review.
+
+## Disaster recovery
+
+Use Python 3.11+ and matching local database tools. For MongoDB use a trusted
+isolated local server with access already configured. Pause writes and schema
+changes before dumping. Keep each source server in its own protected directory.
+Examples:
+
+    script/database-archive backup sqlite /data/jikan.sqlite /backups/edge --keep 7
+    script/database-archive backup pgsql jikan /backups/pg --keep 14
+    script/database-archive backup mongodb jikan /backups/mongo
+    script/database-archive verify pgsql jikan /backups/pg/FILE.pgsql
+    script/database-archive restore pgsql restored_jikan /backups/pg/FILE.pgsql
+
+Use --container NAME to run the database tools inside a local service container.
+Schedule backup with the host timer. Zero retention count keeps all archives.
+Copy both files off-host using encrypted storage. SHA-256 detects corruption,
+not authenticity. Restore only trusted archives. Use a fresh, isolated destination
+with writers disabled. Recreate PostgreSQL roles and grants separately. Discard
+a failed restore target. Validate catalogue counts, run jikan:doctor and rebuild
+search before changing connection settings. Save configuration and search
+generation pointers separately. Revert to the original database for rollback.

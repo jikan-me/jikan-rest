@@ -106,6 +106,7 @@ jobs:
 
       - name: Verify Standard Mongo installer
         run: script/test-profiles mongodb
+      - run: script/test-archive mongodb ${{ job.services.mongodb.id }}
       - uses: actions/checkout@v4
         if: github.event_name == 'pull_request'
         with:
@@ -427,6 +428,7 @@ jobs:
           extensions: pdo_sqlite, pdo_pgsql, :mongodb
           coverage: none
       - run: php script/sql-native.php
+      - run: script/test-archive ${{ matrix.store }} ${{ job.services.postgres.id }}
 
   edge:
     runs-on: ubuntu-latest

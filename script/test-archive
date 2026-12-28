@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+store=$1
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+src=jikan_archive_fixture
+dst=jikan_archive_restored
+opts=()
+if [[ "$store" != sqlite ]]; then
+  opts=(--container "$2")
+  run=(docker exec -i "$2")
+fi
+case "$store" in
+  sqlite)
+    src=$tmp/source.db
+    dst=$tmp/out.db
+    python3 -c 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]);c.execute("create table fixture as select 42 as id");c.commit()' "$src" ;;
+  pgsql)
+    export PGUSER=postgres
+    "${run[@]}" createdb -U postgres "$src"
+    "${run[@]}" psql -U postgres -d "$src" -c 'create table fixture as select 42 as id' ;;
+  mongodb)
+    "${run[@]}" mongosh --quiet "$src" --eval 'db.fixture.insertOne({id:42})' ;;
+esac
+archive() { script/database-archive "$@" "${opts[@]}"; }
+archive backup "$store" "$src" "$tmp" --keep 1
+file=$(archive backup "$store" "$src" "$tmp" --keep 1)
+[[ $(find "$tmp" -name "*.sha256" | wc -l) -eq 1 ]]
+archive verify "$store" "$src" "$file"
+archive restore "$store" "$dst" "$file"
+case "$store" in
+  sqlite) python3 -c 'import sqlite3,sys; assert sqlite3.connect(sys.argv[1]).execute("select id from fixture").fetchone()==(42,)' "$dst" ;;
+  pgsql) [[ $("${run[@]}" psql -U postgres -d "$dst" -Atc 'select id from fixture') == 42 ]] ;;
+  mongodb) "${run[@]}" mongosh --quiet "$dst" --eval 'if (db.fixture.countDocuments({id:42})!==1) quit(1)' ;;
+esac
+if archive restore "$store" "$dst" "$file"; then exit 1; fi
+echo damage >>"$file"
+if archive verify "$store" "$src" "$file"; then exit 1; fi
