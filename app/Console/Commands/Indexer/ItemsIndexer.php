@@ -115,6 +115,11 @@ class ItemsIndexer extends Command
             $this->info("Resuming from index: {$index}");
         }
 
+        if (!$failed && $resume && $index === count($this->ids) && Storage::exists($savePath)) {
+            Storage::delete($savePath);
+
+            return self::SUCCESS;
+        }
         if ($index > 0 && !isset($this->ids[$index])) {
             $index = 0;
             $this->warn('Invalid index; set back to 0');
@@ -153,12 +158,12 @@ class ItemsIndexer extends Command
             }
 
             if (!$failed) {
-                Storage::put($savePath, (string) $i);
+                Storage::put($savePath, (string) ($i + 1));
             }
             sleep($delay);
         }
 
-        if (!$failed) {
+        if (!$failed && $i >= $count) {
             Storage::delete($savePath);
         }
         echo "---------\nDone. {$success} indexed; ".count($failedIds)." failed (re-run with --failed).\n";

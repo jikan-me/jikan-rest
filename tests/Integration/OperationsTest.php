@@ -2,6 +2,7 @@
 
 namespace Tests\Integration;
 
+use App\Operations\Readiness;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -71,5 +72,14 @@ final class OperationsTest extends TestCase
         $this->assertNotSame(str_repeat('0', 32), $this->withHeader('traceparent', '00-'.str_repeat('0', 32).'-1111111111111111-01')->getJson('/v4/anime?ids=x')->headers->get('X-Trace-ID'));
         $this->artisan('metrics:catalogue')->assertSuccessful();
         $this->withToken('private')->getJson('/metrics?format=prometheus')->assertOk()->assertSee('jikan_catalogue_records{family="anime"}', false)->assertSee('jikan_upstream_circuit_open')->assertDontSee($id);
+    }
+
+    public function testSqlAlsoChecksCacheQueueAndSearchConfiguration(): void
+    {
+        config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:', 'queue.default' => 'missing', 'cache.default' => 'missing', 'scout.driver' => 'typesense', 'scout.typesense.client-settings.api_key' => '']);
+        $issues = Readiness::invalid();
+        foreach (['CACHE_STORE', 'QUEUE_CONNECTION', 'TYPESENSE_API_KEY'] as $key) {
+            $this->assertContains($key, $issues);
+        }
     }
 }

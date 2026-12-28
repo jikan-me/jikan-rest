@@ -230,3 +230,9 @@ Zero leaves the shared directive unset. Cache by full query string and
 respect Vary. Authenticated, cookie-bearing and fallback responses bypass
 shared storage. If-None-Match takes precedence over If-Modified-Since.
 Date validation requires a known modification time.
+
+### P8 indexing and release checks
+
+Read [the reliability review](P8-REVIEW.md) before enabling concurrent workers.
+Set the same INDEX_WORKERS value and shared cache on each host. Previously
+saved item cursors can replay the last attempted ID once on upgrade.

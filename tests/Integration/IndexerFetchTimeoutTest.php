@@ -143,4 +143,15 @@ final class IndexerFetchTimeoutTest extends TestCase
 
         $this->assertSame($expected, $options['http']['timeout']);
     }
+
+    public function testLimitedRunResumesAtNextEntry(): void
+    {
+        Storage::put('indexer/harvest_people.json', '[11,22]');
+        $args = ['family' => 'people', '--delay' => 0, '--limit' => 1];
+        $this->runCapturingEcho('indexer:items', $args);
+        $this->assertSame('1', Storage::get('indexer/indexer_people.save'));
+        $out = $this->runCapturingEcho('indexer:items', $args + ['--resume' => true]);
+        $this->assertStringContainsString('MAL ID: 22', $out);
+        Storage::assertMissing('indexer/indexer_people.save');
+    }
 }
