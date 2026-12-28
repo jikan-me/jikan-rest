@@ -11,6 +11,14 @@ FrankenPHP opt-in), search is Laravel Scout (Typesense **or** the Mongo `$text` 
 
 ## Quick start (native)
 
+For a new checkout, download and inspect `get.sh` from the reviewed ref.
+Run `JIKAN_DIR=./jikan-rest bash get.sh --yes` to clone and install.
+While the installer is under review it defaults to the Phase 3 branch.
+Set `JIKAN_REF` to select a branch or tag with an executable installer.
+Updates require a clean HTTPS clone on the requested branch and use
+fast-forward only. Use `./install.sh` directly in an existing worktree.
+The bootstrap clones or updates even when passing `--dry-run` to the installer.
+
 ```bash
 ./install.sh --check                # verify prerequisites (safe)
 ./install.sh                        # INTERACTIVE: guided with defaults
@@ -32,10 +40,11 @@ php vendor/bin/phpunit --no-coverage
 | `--with-typesense` | Download a native Typesense server (`/tmp/typesense`) + set `SCOUT_DRIVER=typesense`. |
 | `--with-backend-suite` | `pip install` the `backend-quality-suite` CLI into `/tmp/bsq-venv` (drift audits — see `.backend-suite/`). |
 | `--with-skills` | `composer require --dev laravel/boost` + install the four marketplace skills under `.ai/skills/`. |
-| `--seed` | Run the quick indexers (genres + magazines). Anime/manga: run `indexer:anime` / `indexer:manga` yourself (long; see `docs/POST_FULL_INDEX.md`). |
+| `--seed` | Seed genres and magazines. |
+| `--index-all` | Seed metadata, then run the producer, anime and manga indexers sequentially with `--resume`. Start the API first and set `APP_URL` to its base URL (including port). Allow several days. Follow `storage/logs/index-all.log` and avoid overlapping runs. |
 | `--env=local\|production` | Set `APP_ENV`. |
 | `--check` | Prerequisites only. |
-| `--dry-run` | Preview every step, print what would run/download — **nothing is executed**. |
+| `--dry-run` | Check prerequisites and preview installation without changing files or starting jobs. |
 | `--yes` / `-y` | Accept every default, no prompts (CI-safe). |
 
 > The integration toggles above (`--with-redis`…`--with-typesense`, `--with-backend-suite`,
