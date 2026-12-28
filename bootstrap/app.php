@@ -13,6 +13,7 @@ use Illuminate\Foundation\Application;
 // Workload needs more than the 128M CLI default: large catalog searches hydrate
 // >250-hit chunked pages (e.g. `?q=*` on ~10k indexed anime) and OOM otherwise.
 ini_set('memory_limit', (string) (getenv('PHP_MEMORY_LIMIT') ?: '512M'));
+use App\Http\Middleware\RequestMetrics;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
@@ -54,6 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Don't expose the self-served Swagger UI under /v4 (product decision);
         // l5-swagger + spec generation stay. See DisableSwaggerUi.
         $middleware->append(DisableSwaggerUi::class);
+        $middleware->append(RequestMetrics::class);
 
         $middleware->alias([
             'microcaching' => MicroCaching::class,

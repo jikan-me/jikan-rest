@@ -18,6 +18,13 @@ use Tests\TestCase;
 
 final class SearchIndexFieldsTest extends TestCase
 {
+    public function test_club_indexes_its_stored_access_label(): void
+    {
+        $club = new Club;
+        $club->access = 'Public';
+        $this->assertSame('Public', $club->toSearchableArray()['access']);
+    }
+
     public static function searchableModels(): array
     {
         return [

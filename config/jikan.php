@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'metrics_token' => env('METRICS_API_KEY'),
+    'metrics_store' => env('METRICS_STORE', 'file'),
+    'metrics_stderr' => env('METRICS_STDERR', false),
     'max_results_per_page' => env('MAX_RESULTS_PER_PAGE', 25),
     'micro_caching_enabled' => env('MICROCACHING', false),
     'default_cache_expire' => env('CACHE_DEFAULT_EXPIRE', 86400),
