@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Compare the frozen Jikan v4 HTTP surface against an earlier generated spec."""
+import json
+import sys
+
+
+def compare(base, head):
+    issues = []
+
+    def check(old, new, path):
+        for field in ("type", "format", "$ref", "enum", "nullable", "minimum",
+                      "maximum", "maxLength", "minLength", "pattern", "additionalProperties"):
+            if old.get(field) != new.get(field):
+                issues.append(f"{path} changed {field}")
+        if set(old.get("required", [])) != set(new.get("required", [])):
+            issues.append(f"{path} changed required fields")
+        for group in ("allOf", "oneOf", "anyOf"):
+            if len(old.get(group, [])) != len(new.get(group, [])):
+                issues.append(f"{path} changed {group}")
+            for before, after in zip(old.get(group, []), new.get(group, [])):
+                check(before, after, path)
+        if "items" in old:
+            check(old["items"], new.get("items", {}), path+"[]")
+        for key, child in old.get("properties", {}).items():
+            if key not in new.get("properties", {}):
+                issues.append(f"{path} lost {key}")
+            else:
+                check(child, new["properties"][key], path+"."+key)
+
+    for name, schema in base["components"]["schemas"].items():
+        if name not in head["components"]["schemas"]:
+            issues.append(f"removed schema {name}")
+        else:
+            check(schema, head["components"]["schemas"][name], name)
+
+    def params(op):
+        return {(p.get("in"), p.get("name", p.get("$ref"))): p for p in op.get("parameters", [])}
+
+    for path, operations in base["paths"].items():
+        for verb, op in operations.items():
+            if verb not in ("get", "head", "post", "put", "patch", "delete"):
+                continue
+            current = head["paths"].get(path, {}).get(verb)
+            if not current:
+                issues.append(f"removed {verb} {path}")
+                continue
+            previous, now = params(op), params(current)
+            for key in previous.keys() - now.keys():
+                issues.append(f"{path} lost parameter {key}")
+            for key, arg in now.items():
+                prior = previous.get(key, {})
+                if arg.get("required") and not prior.get("required"):
+                    issues.append(f"{path} requires {key}")
+                if prior:
+                    check(prior.get("schema", {}), arg.get("schema", {}), f"{path} {key}")
+            for code, response in op["responses"].items():
+                if code not in current["responses"]:
+                    issues.append(f"{path} lost status {code}")
+                    continue
+                changed = current["responses"][code]
+                if response.get("$ref") != changed.get("$ref"):
+                    issues.append(f"{path} changed response reference {code}")
+                for media, body in response.get("content", {}).items():
+                    if media not in changed.get("content", {}):
+                        issues.append(f"{path} lost {media}")
+                    else:
+                        check(body.get("schema", {}), changed["content"][media].get("schema", {}), path)
+    return issues
+
+
+if __name__ == "__main__":
+    old, new = (json.load(open(path)) for path in sys.argv[1:])
+    errors = compare(old, new)
+    print(*errors, sep="\n")
+    print(f"{len(old['paths'])} paths checked, {len(errors)} compatibility findings")
+    sys.exit(bool(errors))
