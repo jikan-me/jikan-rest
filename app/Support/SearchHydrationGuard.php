@@ -17,7 +17,6 @@ final class SearchHydrationGuard
         int $hydrated,
         int $page,
         int $perPage,
-        ?string $query,
         ?string $route
     ): void {
         if ($engineHits <= 0 || $perPage <= 0) {
@@ -34,7 +33,6 @@ final class SearchHydrationGuard
                 'expected' => $expected,
                 'page' => $page,
                 'per_page' => $perPage,
-                'query' => $query,
                 'route' => $route,
             ]);
         }

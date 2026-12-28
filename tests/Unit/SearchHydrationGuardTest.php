@@ -14,7 +14,7 @@ final class SearchHydrationGuardTest extends TestCase
     {
         Log::spy();
 
-        SearchHydrationGuard::check(24, 0, 1, 25, 'naruto', 'v4.search.anime');
+        SearchHydrationGuard::check(24, 0, 1, 25, 'v4.search.anime');
 
         Log::shouldHaveReceived('warning')
             ->once()
@@ -22,14 +22,14 @@ final class SearchHydrationGuardTest extends TestCase
                 && $context['engine_hits'] === 24
                 && $context['hydrated'] === 0
                 && $context['expected'] === 24
-                && $context['query'] === 'naruto');
+                && !array_key_exists('query', $context));
     }
 
     public function test_it_does_not_log_when_hydration_matches_the_page(): void
     {
         Log::spy();
 
-        SearchHydrationGuard::check(24, 24, 1, 25, 'naruto', 'v4.search.anime');
+        SearchHydrationGuard::check(24, 24, 1, 25, 'v4.search.anime');
 
         Log::shouldNotHaveReceived('warning');
     }
@@ -38,7 +38,7 @@ final class SearchHydrationGuardTest extends TestCase
     {
         Log::spy();
 
-        SearchHydrationGuard::check(10, 0, 2, 25, 'naruto', 'v4.search.anime');
+        SearchHydrationGuard::check(10, 0, 2, 25, 'v4.search.anime');
 
         Log::shouldNotHaveReceived('warning');
     }

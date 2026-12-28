@@ -51,7 +51,7 @@ abstract class SearchRequestHandler implements RequestHandler
                 $this->prepareOrderByParam($requestData)
             );
             $paginator = $this->queryBuilderService->paginateBuilder($builder, $page, $limit);
-            $this->guardHydration($paginator, $requestData);
+            $this->guardHydration($paginator);
         } catch (\Throwable $e) {
             // Only a search-engine outage (collection missing, engine
             // unreachable, timeout, 5xx) degrades to an empty result; Mongo
@@ -90,9 +90,8 @@ abstract class SearchRequestHandler implements RequestHandler
      * Detect engine-hit / Mongo-hydration drift without changing the response.
      *
      * @param  LengthAwarePaginator<int, mixed>  $paginator
-     * @param  Collection<array-key, mixed>  $requestData
      */
-    private function guardHydration(LengthAwarePaginator $paginator, Collection $requestData): void
+    private function guardHydration(LengthAwarePaginator $paginator): void
     {
         if (in_array(config('scout.driver'), [null, 'null', ''], true)) {
             return;
@@ -103,7 +102,6 @@ abstract class SearchRequestHandler implements RequestHandler
             count($paginator->items()),
             (int) $paginator->currentPage(),
             (int) $paginator->perPage(),
-            $requestData->get('q'),
             HttpHelper::getRouteName(request())
         );
     }

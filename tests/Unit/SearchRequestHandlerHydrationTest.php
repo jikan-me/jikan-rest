@@ -40,6 +40,7 @@ final class SearchRequestHandlerHydrationTest extends TestCase
         Log::shouldHaveReceived('warning')
             ->once()
             ->withArgs(fn (string $message, array $context): bool => $message === 'search.index_mismatch'
+                && !array_key_exists('query', $context) && !in_array('naruto', $context, true)
                 && $context['engine_hits'] === 24
                 && $context['hydrated'] === 0);
     }
