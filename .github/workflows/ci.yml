@@ -215,7 +215,7 @@ jobs:
           docker logs jikan-typesense
           exit 1
       - name: Ranking gate
-        run: vendor/bin/phpunit --no-coverage --testsuite=integration --filter='SearchRankingTest'
+        run: vendor/bin/phpunit --no-coverage --testsuite=integration --fail-on-skipped --filter='SearchRankingTest|TypesenseSearchEndpointTest'
 
   artifact-freshness:
     name: Agent artifacts — spec, manifest, catalog

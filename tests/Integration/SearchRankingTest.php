@@ -27,8 +27,8 @@ final class SearchRankingTest extends TestCase
             $this->markTestSkipped('Typesense engine-backed test — run with SCOUT_DRIVER=typesense.');
         }
 
-        $host = (string) config('scout.typesense.client-settings.host');
-        $port = (int) config('scout.typesense.client-settings.port');
+        $host = (string) config('scout.typesense.client-settings.nodes.0.host');
+        $port = (int) config('scout.typesense.client-settings.nodes.0.port');
         $context = stream_context_create(['http' => ['timeout' => 2, 'ignore_errors' => true]]);
         if (@file_get_contents("http://{$host}:{$port}/health", false, $context) === false) {
             $this->markTestSkipped('Typesense server is not reachable.');
