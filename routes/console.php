@@ -33,3 +33,7 @@ if (in_array(config('scout.reconcile'), ['audit', 'repair'], true)) {
         Schedule::command('search:reconcile '.$family.(config('scout.reconcile') === 'repair' ? ' --apply' : ''))->dailyAt('03:20')->withoutOverlapping()->onOneServer();
     }
 }
+
+if (config('jikan.metrics_token')) {
+    Schedule::command('metrics:catalogue')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+}
