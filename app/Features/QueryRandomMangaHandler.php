@@ -20,9 +20,8 @@ final class QueryRandomMangaHandler implements RequestHandler
     {
         $queryable = Manga::query();
 
-        $o = Optional::create();
-        $sfwParam = $request->sfw === $o ? false : $request->sfw;
-        $unapprovedParam = $request->unapproved === $o ? false : $request->unapproved;
+        $sfwParam = $request->sfw instanceof Optional ? false : $request->sfw;
+        $unapprovedParam = $request->unapproved instanceof Optional ? false : $request->unapproved;
 
         $manga = $queryable->random(1, $sfwParam, $unapprovedParam)->first();
 
