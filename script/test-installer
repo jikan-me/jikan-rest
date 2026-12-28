@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+bash -n get.sh
+bash -n install.sh
+scratch="$(mktemp -d)"
+trap 'rm -rf -- "$scratch"' EXIT
+cp install.sh .env.dist "$scratch/"
+cd "$scratch"
+./install.sh --check >/dev/null
+./install.sh --dry-run --index-all --with-typesense --server serve >preview
+grep -q 'indexer:producers' preview
+grep -q 'artisan serve' preview
+test ! -e .env
+test ! -e storage
+if ./install.sh --server invalid >/dev/null 2>&1; then exit 1; fi
+if COMPOSER_BIN="$scratch/missing" ./install.sh --check >/dev/null 2>&1; then exit 1; fi
+test ! -e .env

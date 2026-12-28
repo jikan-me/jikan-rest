@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\AliasNormalizer;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use MongoDB\Collection;
@@ -10,6 +11,7 @@ use MongoDB\Laravel\Connection;
 class DataQuality extends Command
 {
     protected $signature = 'jikan:data-quality
+                            {--aliases : Compare anime and manga title fields with their typed aliases}
                             {--json : Emit machine-readable output}
                             {--limit=5 : Sample issue ids per check}
                             {--baseline= : JSON baseline; only counts above it fail}
@@ -41,6 +43,11 @@ class DataQuality extends Command
         $this->references('manga', 'themes', 'themes_manga', $limit);
         $this->references('manga', 'demographics', 'demographics_manga', $limit);
         $this->references('manga', 'serializations', 'magazines', $limit);
+
+        if ($this->option('aliases')) {
+            $this->aliases('anime', $limit);
+            $this->aliases('manga', $limit);
+        }
 
         if ($writeBaseline = $this->option('write-baseline')) {
             $checks = collect($this->issues)->mapWithKeys(fn (array $issue): array => [$issue['check'] => $issue['count']])->all();
@@ -78,6 +85,49 @@ class DataQuality extends Command
         }
 
         return $this->issues === [] ? 0 : 1;
+    }
+
+    private function aliases(string $collection, int $limit): void
+    {
+        $fields = ['Default' => 'title', 'English' => 'title_english', 'Japanese' => 'title_japanese'];
+        $projection = array_fill_keys(['mal_id', 'titles', ...array_values($fields)], 1);
+        $sample = [];
+        $count = 0;
+        $cursor = $this->collection($collection)->find([], [
+            'projection' => $projection,
+            'typeMap' => ['root' => 'array', 'document' => 'array', 'array' => 'array'],
+        ]);
+        /** @var array<string, mixed> $row The query type map returns arrays at every level. */
+        foreach ($cursor as $row) {
+            $byType = [];
+            foreach ((array) ($row['titles'] ?? []) as $entry) {
+                $type = $entry['type'] ?? null;
+                $value = $entry['title'] ?? null;
+                if (is_string($type) && isset($fields[$type]) && is_string($value) && trim($value) !== '') {
+                    $byType[$type][] = $value;
+                }
+            }
+            foreach ($byType as $type => $titles) {
+                $field = $fields[$type];
+                $value = $row[$field] ?? null;
+                if (!is_string($value) || trim($value) === '') {
+                    continue;
+                }
+                $variants = AliasNormalizer::variants($value);
+                foreach ($titles as $title) {
+                    if (trim($value) === trim($title) || array_intersect($variants, AliasNormalizer::variants($title))) {
+                        continue 2;
+                    }
+                }
+                $count++;
+                if (count($sample) < $limit) {
+                    $sample[] = ['source' => (int) ($row['mal_id'] ?? 0), 'field' => $field];
+                }
+            }
+        }
+        if ($count > 0) {
+            $this->issues[] = ['check' => "alias_mismatch:{$collection}.titles", 'count' => $count, 'sample' => $sample];
+        }
     }
 
     private function duplicates(string $collectionName, int $limit): void

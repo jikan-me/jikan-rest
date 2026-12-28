@@ -68,6 +68,9 @@ jobs:
           coverage: none
           tools: composer
 
+      - name: Verify installer preflight and dry run
+        run: script/test-installer
+
       - name: Validate composer.json
         run: composer validate --strict
 

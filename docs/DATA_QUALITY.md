@@ -22,6 +22,21 @@ php artisan jikan:data-quality --limit=10
 Exit code is `0` when clean and `1` when issues are found. The command is
 read-only and samples issue IDs for the report.
 
+### Title consistency
+
+Use `php artisan jikan:data-quality --aliases --json` to compare anime and
+manga title fields against the corresponding Default, English and Japanese
+entries in `titles`. Only populated pairs are checked. One matching entry
+of the same type is enough. Comparison accepts exact text or a shared
+nonempty normalized variant (Unicode compatibility, lower case, punctuation
+and spacing, including compact spellings). This never combines records or
+rewrites source titles, search indexes or v4 responses.
+
+Each conflicting field contributes one finding under
+`alias_mismatch:<collection>.titles`. Samples contain IDs and field names.
+The sample limit does not cap the count. Include `--aliases` both when
+writing a baseline and when comparing against it.
+
 ### Baseline mode
 
 ```bash
