@@ -112,6 +112,7 @@ class McpServerTest extends TestCase
         $names = array_column($response->json('result.tools'), 'name');
 
         $this->assertEqualsCanonicalizing([
+            'discover_catalog', 'search_people',
             'search_anime',
             'get_anime',
             'search_manga',
@@ -124,6 +125,11 @@ class McpServerTest extends TestCase
         foreach ($response->json('result.tools') as $tool) {
             $this->assertTrue($tool['annotations']['readOnlyHint'], $tool['name'].' is not read-only');
         }
+    }
+
+    public function testDiscoveryRejectsArbitraryPaths()
+    {
+        $this->rpc($this->toolCallPayload('discover_catalog', ['feed' => '../users']))->assertJsonPath('result.isError', true);
     }
 
     public function testGetAnimeReturnsTheSeededEntry()
