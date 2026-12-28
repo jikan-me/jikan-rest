@@ -27,13 +27,12 @@ use OpenApi\Attributes as OA;
 class ProfileAboutResource extends JsonResource
 {
     /**
-     * @param  Request  $request
      * @return array
      */
     /**
      * @return array<string, mixed>
      */
-    public function toArray($request)
+    public function toArray(Request $request)
     {
         return [
             'about' => $this->about,
