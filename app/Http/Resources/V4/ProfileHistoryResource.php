@@ -32,13 +32,12 @@ class ProfileHistoryResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  Request  $request
      * @return array
      */
     /**
      * @return array<string, mixed>
      */
-    public function toArray($request)
+    public function toArray(Request $request)
     {
         return $this['history'];
     }
