@@ -4,6 +4,7 @@ namespace App\Features;
 
 use App\Contracts\DataRequest;
 use App\Contracts\RequestHandler;
+use App\Http\Middleware\ValidateBatchIds;
 use App\Services\QueryBuilderService;
 use App\Support\SearchEngineFailure;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -144,25 +145,7 @@ abstract class SearchRequestHandler implements RequestHandler
             return null;
         }
 
-        if (!is_string($raw) || trim($raw) === '') {
-            throw ValidationException::withMessages(['ids' => 'Provide at least one positive MAL id.']);
-        }
-        $parts = array_map('trim', explode(',', $raw));
-
-        $ids = [];
-        foreach ($parts as $part) {
-            if (!ctype_digit($part) || (int) $part < 1 || (string) (int) $part !== ltrim($part, '0')) {
-                throw ValidationException::withMessages(['ids' => 'The ids parameter must be a comma-separated list of positive integers.']);
-            }
-            $ids[] = (int) $part;
-        }
-
-        $ids = array_values(array_unique($ids));
-        if (count($ids) > 50) {
-            throw ValidationException::withMessages(['ids' => 'The ids parameter may contain at most 50 ids.']);
-        }
-
-        return $ids;
+        return request()->attributes->get('jikan.batch_ids') ?? ValidateBatchIds::parse($raw);
     }
 
     /**
