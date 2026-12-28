@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "runs": 20,
+  "tasks": {
+    "lookup": {
+      "success_rate": 1.0,
+      "calls_per_task": 1.0,
+      "mean_response_bytes": 11326,
+      "estimated_tokens": 2832,
+      "p50_ms": 43.2,
+      "p95_ms": 46.7
+    },
+    "title": {
+      "success_rate": 1.0,
+      "calls_per_task": 1.0,
+      "mean_response_bytes": 10528,
+      "estimated_tokens": 2632,
+      "p50_ms": 67.7,
+      "p95_ms": 70.6
+    },
+    "typo": {
+      "success_rate": 1.0,
+      "calls_per_task": 1.0,
+      "mean_response_bytes": 10528,
+      "estimated_tokens": 2632,
+      "p50_ms": 67.9,
+      "p95_ms": 72.9
+    },
+    "filter": {
+      "success_rate": 1.0,
+      "calls_per_task": 1.0,
+      "mean_response_bytes": 6156,
+      "estimated_tokens": 1539,
+      "p50_ms": 67.6,
+      "p95_ms": 71.9
+    },
+    "season": {
+      "success_rate": 1.0,
+      "calls_per_task": 1.0,
+      "mean_response_bytes": 11086,
+      "estimated_tokens": 2772,
+      "p50_ms": 141.1,
+      "p95_ms": 145.8
+    },
+    "relations": {
+      "success_rate": 1.0,
+      "calls_per_task": 1.0,
+      "mean_response_bytes": 2124,
+      "estimated_tokens": 531,
+      "p50_ms": 43.6,
+      "p95_ms": 45.8
+    },
+    "compare": {
+      "success_rate": 1.0,
+      "calls_per_task": 1.0,
+      "mean_response_bytes": 414,
+      "estimated_tokens": 104,
+      "p50_ms": 93.6,
+      "p95_ms": 104.0
+    },
+    "recovery": {
+      "success_rate": 1.0,
+      "calls_per_task": 2.0,
+      "mean_response_bytes": 11446,
+      "estimated_tokens": 2862,
+      "p50_ms": 56.5,
+      "p95_ms": 61.2
+    }
+  }
+}

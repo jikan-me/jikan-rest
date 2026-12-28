@@ -1,7 +1,6 @@
 # Issue #615 — phase 6 MCP + evaluation plan
 
-Status: **slices 1 and 2 implemented; observability and the benchmark are
-planned**. Branch `stack/615-06-mcp-evaluation`, based on
+Status: **MCP, observability and the task benchmark implemented**. Branch `stack/615-06-mcp-evaluation`, based on
 `stack/615-05-identity-resilience`.
 
 Implemented in slice 1: `laravel/mcp` production dependency, `POST /mcp` via
@@ -15,8 +14,7 @@ Implemented in slice 2: all seven read-only tools (`search_anime`, `get_anime`,
 (`App\Mcp\Support\CompactCard`) and the v4 kernel adapter. See `docs/MCP.md`
 for the operator guide.
 
-Everything below about observability and the benchmark is still a proposal —
-describe it as planned, never as shipped behaviour.
+The metrics configuration and benchmark procedure are documented in `docs/MCP.md`.
 
 ## Scope
 
@@ -72,7 +70,7 @@ entry caps, 2-5 ids for comparisons).
      unknown ids.
 
 3. **Observability**
-   - JSON log format in containers (already planned in phase 6 scope).
+   - Opt-in JSON request samples on container stderr.
    - Metrics: tool calls, latency, errors, search latency, cache status.
    - `/metrics` off by default with bearer token.
    - No secrets or raw queries in logs.

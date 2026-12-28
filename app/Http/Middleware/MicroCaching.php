@@ -53,6 +53,7 @@ class MicroCaching
 
         // if cache exists, return cache
         if (Cache::has($fingerprint)) {
+            $request->attributes->set('jikan_cache', 'hit');
             $response = \json_decode(Cache::get($fingerprint), true);
 
             unset($response['meta']);
@@ -62,6 +63,7 @@ class MicroCaching
                 ->json($response);
         }
 
+        $request->attributes->set('jikan_cache', 'miss');
         // set cache
         $response = $next($request);
 

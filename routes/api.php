@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\RequestMetrics;
 use App\Providers\SourceHeartbeatProvider;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\Route;
 | Controller routes are class-based and named "v4.<resource>.<action>"; the
 | names key the per-endpoint cache TTLs (config/jikan.php).
 */
+
+Route::get('/metrics', RequestMetrics::class)->name('metrics');
 
 $commonMiddleware = [
     'compress',

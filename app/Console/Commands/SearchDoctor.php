@@ -11,6 +11,7 @@ use App\Person;
 use App\Producers;
 use App\Profile;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Typesense\Client as Typesense;
 use Typesense\Exceptions\TypesenseClientError;
@@ -68,6 +69,15 @@ class SearchDoctor extends Command
                 $failed = true;
             }
             $rows[] = $row;
+        }
+
+        if (config('jikan.metrics_token')) {
+            Cache::store(config('jikan.metrics_store'))->put('jikan.metrics.search', [
+                'sampled_at' => now()->toIso8601String(),
+                'document_gap' => collect($rows)->mapWithKeys(fn (array $row): array => [
+                    $row['model'] => $row['indexed'] === null ? null : $row['stored'] - $row['indexed'],
+                ])->all(),
+            ], 3600);
         }
 
         if ($this->option('json')) {

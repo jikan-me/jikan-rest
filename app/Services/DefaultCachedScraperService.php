@@ -45,7 +45,7 @@ final class DefaultCachedScraperService implements CachedScraperService
             return $results->asFallback($this->breaker()->retryAfter());
         }
 
-        if ($results->isEmpty() || $results->isExpired()) {
+        if ($this->needsRefresh($results)) {
             $page = $page ?? 1;
 
             try {
@@ -102,7 +102,7 @@ final class DefaultCachedScraperService implements CachedScraperService
                 return $results->asFallback($this->breaker()->retryAfter());
             }
 
-            if ($results->isEmpty() || $results->isExpired()) {
+            if ($this->needsRefresh($results)) {
                 $response = $this->repository->scrape($id);
 
                 $this->breaker()->recordSuccess();
@@ -180,7 +180,7 @@ final class DefaultCachedScraperService implements CachedScraperService
             return $results->asFallback($this->breaker()->retryAfter());
         }
 
-        if ($results->isEmpty() || $results->isExpired()) {
+        if ($this->needsRefresh($results)) {
             try {
                 $scraperResponse = $this->repository->scrape($val);
             } catch (JikanBadResponseException $e) {
@@ -344,5 +344,15 @@ final class DefaultCachedScraperService implements CachedScraperService
     private function serializeScraperResult(mixed $data): array
     {
         return $this->serializer->toArray($data);
+    }
+
+    private function needsRefresh(CachedData $results): bool
+    {
+        $miss = $results->isEmpty() || $results->isExpired();
+        if (config('jikan.metrics_token') && app()->bound('request')) {
+            request()->attributes->set('jikan_cache', $miss ? 'miss' : 'hit');
+        }
+
+        return $miss;
     }
 }

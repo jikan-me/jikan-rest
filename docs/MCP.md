@@ -135,6 +135,54 @@ errors.
   exposed publicly, terminate TLS and apply rate limits at the proxy (or add a
   `throttle:mcp` route middleware later).
 - The endpoint is not part of the v4 OpenAPI contract; it is an operator
-  opt-in adapter. Still planned: observability (tool-call metrics) and the
-  agent-task benchmark — see
-  `docs/proposals/2026-11-20-issue-615-phase6-mcp.md`.
+  opt-in adapter.
+
+## Request metrics
+
+Set a separate, random `METRICS_API_KEY` to enable collection. With no key,
+`GET /metrics` returns 404. Send the key as a bearer token over TLS. Keep
+the route internal. An invalid token returns 401. The MCP key grants no
+metrics access unless an operator explicitly reuses it.
+
+The JSON snapshot groups v4 requests by route name and MCP calls by known
+tool name. Unknown tools share one bucket. An MCP call also records each
+internal v4 request. Keep those series separate when calculating traffic.
+For each series, divide cumulative `latency_us` by `calls` for mean latency
+in microseconds. Use `v4.search.*` for search latency. `bytes` measures
+response bodies. `errors` includes HTTP errors and MCP tool failures.
+Compute the observed cache hit rate as `hits / (hits + misses)` when
+the denominator is positive. Stale fallbacks have their own counter.
+Unclassified requests do not contribute to cache rates.
+
+Run `php artisan search:doctor` with the same metrics configuration to
+publish a timestamped snapshot of MongoDB counts minus Typesense counts.
+A null gap means unavailable. The snapshot expires after an hour. Counts
+cannot detect stale fields when totals match.
+
+`METRICS_STORE` defaults to the local file cache. Use a shared lock-capable
+cache such as Redis for multiple replicas. Counters reset on eviction.
+Writes are best effort so lock contention can drop samples. Set
+`METRICS_STDERR=true` to emit JSON request samples to container stderr.
+Samples exclude query text, arguments, IDs, tokens and request bodies.
+
+## Agent benchmark
+
+Run against a local server with MCP enabled, a populated catalogue and
+Typesense. Export its `MCP_API_KEY` in the runner's environment.
+
+```sh
+python3 tools/agent-benchmark/run.py --port 8000 --runs 20
+```
+
+The runner exercises lookup, title, typo, filter, season, relations,
+comparison and recovery from an invalid ID. It exits nonzero on any failed
+task. A CI job can use the same command with a seeded local service.
+Each sample includes all calls for one task. Recovery requires both the
+expected error and a successful retry. Response bytes exclude headers.
+Estimated tokens use four bytes per token. Latencies use nearest-rank
+percentiles and include loopback HTTP time.
+
+`tools/agent-benchmark/baseline.json` records version 1 on a warm WSL
+PHP 8.4 development server with Typesense 27, 29,735 anime and metrics
+enabled. All 160 task attempts passed. Compare latency on similar hardware
+and data. The benchmark has no fixed latency threshold.

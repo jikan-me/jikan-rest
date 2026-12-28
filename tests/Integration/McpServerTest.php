@@ -384,4 +384,31 @@ class McpServerTest extends TestCase
 
         $this->assertStringContainsString('limit', (string) $response->json('result.content.0.text'));
     }
+
+    public function test_metrics_are_private_bounded_and_count_tool_errors(): void
+    {
+        config(['jikan.metrics_token' => null, 'jikan.metrics_store' => 'array']);
+        $this->getJson('/metrics')->assertNotFound();
+        config(['jikan.metrics_token' => 'separate-secret']);
+        $this->withToken(self::TOKEN)->getJson('/metrics')->assertUnauthorized();
+        $this->rpc($this->toolCallPayload('get_anime', ['mal_id' => -1]))->assertOk();
+        $this->rpc($this->toolCallPayload('raw-user-input', []));
+        $metrics = $this->withToken('separate-secret')->getJson('/metrics')->assertOk();
+        $row = $metrics->json('endpoints')['mcp.get_anime'];
+        $this->assertSame(1, $row['calls']);
+        $this->assertSame(1, $row['errors']);
+        $this->assertGreaterThan(0, $row['bytes']);
+        $this->assertGreaterThan(0, $row['latency_us']);
+        $metrics->assertDontSee('raw-user-input')->assertDontSee('separate-secret')->assertDontSee(self::TOKEN);
+    }
+
+    public function test_metrics_include_the_internal_api_request(): void
+    {
+        config(['jikan.metrics_token' => 'private', 'jikan.metrics_store' => 'array']);
+        Anime::factory()->createOne(['mal_id' => 5114]);
+        $this->rpc($this->toolCallPayload('get_anime', ['mal_id' => 5114]))->assertOk();
+        $rows = $this->withToken('private')->getJson('/metrics')->assertOk()->json('endpoints');
+        $this->assertSame(1, $rows['mcp.get_anime']['calls']);
+        $this->assertSame(1, $rows['v4.anime.main']['hits']);
+    }
 }
