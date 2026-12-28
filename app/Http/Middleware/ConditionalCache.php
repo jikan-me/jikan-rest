@@ -21,7 +21,7 @@ final class ConditionalCache
         /** @var Response $response */
         $response = $next($request);
 
-        if (!$request->isMethod('GET') || !$response->isSuccessful()) {
+        if (!in_array($request->method(), ['GET', 'HEAD'], true) || !$response->isOk() || $response->headers->hasCacheControlDirective('no-store')) {
             return $response;
         }
 
@@ -33,13 +33,31 @@ final class ConditionalCache
         $etag = 'W/"'.hash('sha256', $content).'"';
         $response->headers->set('ETag', $etag);
 
+        $response->setVary('Accept-Encoding', false);
         $ttl = $this->jikanConfig->cacheTtlForEndpoint(HttpHelper::getRouteName($request));
+        if ($request->headers->has('Authorization') || $request->headers->has('Cookie') || $response->headers->has('Set-Cookie') || $response->headers->has('X-Jikan-Cached')) {
+            $response->headers->set('Cache-Control', 'private, no-store');
+
+            return $response;
+        }
         if ($ttl !== null && $ttl > 0) {
-            $response->headers->set('Cache-Control', 'public, max-age='.$ttl);
+            $policy = 'public, max-age='.$ttl;
+            $shared = min($ttl, max(0, (int) config('jikan.cdn_ttl')));
+            if ($shared > 0) {
+                $policy .= ', s-maxage='.$shared;
+            }
+            if ($response->headers->hasCacheControlDirective('no-transform')) {
+                $policy .= ', no-transform';
+            }
+            $response->headers->set('Cache-Control', $policy);
         }
 
         $ifNoneMatch = $request->headers->get('If-None-Match');
-        if ($ifNoneMatch !== null && $this->matches($ifNoneMatch, $etag)) {
+        $date = $request->headers->get('If-Modified-Since');
+        $modified = $response->getLastModified();
+        $since = $date ? \DateTimeImmutable::createFromFormat(DATE_RFC7231, $date, new \DateTimeZone('UTC')) : false;
+        $unchanged = $since && $since->format(DATE_RFC7231) === $date && $modified && $modified->getTimestamp() > 0 && $modified <= $since;
+        if ($ifNoneMatch !== null ? $this->matches($ifNoneMatch, $etag) : $unchanged) {
             $response->setNotModified();
         }
 

@@ -158,4 +158,13 @@ class CompressResponseTest extends TestCase
         $route = app('router')->getRoutes()->match(Request::create('/v4/anime/1'));
         $this->assertContains('compress', $route->gatherMiddleware());
     }
+
+    public function testCatalogueTransferBudgetAndIdentityPreference(): void
+    {
+        $fixture = json_encode(['data' => array_map(fn ($id) => ['mal_id' => $id, 'title' => 'Catalogue item '.$id, 'score' => 7.5, 'status' => 'Finished Airing'], range(1, 25))], JSON_THROW_ON_ERROR);
+        $body = $this->compress('gzip', $fixture)->getContent();
+        $this->assertLessThan(512, strlen($body));
+        $this->assertSame($fixture, gzdecode($body));
+        $this->assertSame($fixture, $this->compress('gzip;q=0.4, identity;q=1', $fixture)->getContent());
+    }
 }

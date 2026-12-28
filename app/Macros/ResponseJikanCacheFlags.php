@@ -22,7 +22,7 @@ final class ResponseJikanCacheFlags
                 ->header('X-Request-Fingerprint', $cacheKey)
                 ->setTtl(app(CacheOptions::class)->ttl())
                 ->setExpires(Carbon::createFromTimestamp($scraperResults->expiry()))
-                ->setLastModified(Carbon::createFromTimestamp($scraperResults->lastModified() ?? 0));
+                ->setLastModified($scraperResults->lastModified() === null ? null : Carbon::createFromTimestamp($scraperResults->lastModified()));
 
             if ($scraperResults->isFallback()) {
                 $this->header('X-Jikan-Cached', '1');

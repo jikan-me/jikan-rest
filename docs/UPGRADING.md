@@ -222,3 +222,11 @@ install --no-dev` and rebuild Laravel package discovery and configuration caches
 Keep both lock files up to date on dependency changes. Use a separate standard
 installation with the MongoDB driver for MongoDB imports. The SQL profile
 supports native Eloquent reads without the BSON extension or MongoDB adapter.
+
+### Shared HTTP caches
+
+Use CDN_TTL to add s-maxage in seconds, capped by each endpoint TTL.
+Zero leaves the shared directive unset. Cache by full query string and
+respect Vary. Authenticated, cookie-bearing and fallback responses bypass
+shared storage. If-None-Match takes precedence over If-Modified-Since.
+Date validation requires a known modification time.
