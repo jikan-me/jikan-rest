@@ -2,6 +2,7 @@
 
 namespace App\Operations;
 
+use App\Storage\CatalogueSchema;
 use Illuminate\Support\Facades\DB;
 use MongoDB\Laravel\Connection;
 
@@ -26,6 +27,19 @@ final class Readiness
         }
         if (!extension_loaded('mongodb')) {
             $keys[] = 'ext-mongodb';
+        }
+        if (in_array(config('database.default'), ['pgsql', 'sqlite'], true)) {
+            try {
+                $db = DB::connection();
+                CatalogueSchema::check($db);
+                if (!$db->getSchemaBuilder()->hasTable('jikan_documents')) {
+                    $keys[] = 'jikan:prepare-store';
+                }
+            } catch (\Throwable) {
+                $keys[] = 'SQL connection or version';
+            }
+
+            return $keys;
         }
         if (config('database.default') !== 'mongodb') {
             $keys[] = 'DB_CONNECTION';
@@ -72,6 +86,9 @@ final class Readiness
     /** @return list<string> */
     public static function pending(): array
     {
+        if (config('database.default') !== 'mongodb') {
+            return DB::connection()->getSchemaBuilder()->hasTable('jikan_documents') ? [] : ['jikan:prepare-store'];
+        }
         /** @var Connection $connection */
         $connection = DB::connection('mongodb');
         $db = $connection->getDatabase();

@@ -7,7 +7,7 @@ namespace Tests\Unit;
 use App\Events\SourceHeartbeatEvent;
 use App\Listeners\SourceHeartbeatListener;
 use App\Providers\SourceHeartbeatProvider;
-use Illuminate\Support\Facades\DB;
+use App\Storage\DocumentStore;
 use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
@@ -31,9 +31,8 @@ final class SourceHeartbeatProviderTest extends TestCase
 
     private function clearHeartbeatCollections(): void
     {
-        $db = DB::connection('mongodb')->getMongoDB();
         foreach (['failovers', 'failovers_meta'] as $collection) {
-            $db->selectCollection($collection)->deleteMany([]);
+            app(DocumentStore::class)->query($collection)->delete();
         }
     }
 

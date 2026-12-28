@@ -22,6 +22,7 @@
         "laravel/octane": "^2.0",
         "laravel/scout": "^11.0",
         "league/flysystem": "^3.0",
+        "meilisearch/meilisearch-php": "^1.0",
         "mongodb/laravel-mongodb": "^5.0",
         "predis/predis": "^3.8",
         "sentry/sentry-laravel": "^4.0",

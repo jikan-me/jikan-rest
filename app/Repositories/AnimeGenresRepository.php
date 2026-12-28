@@ -6,6 +6,7 @@ use App\Contracts\GenreRepository;
 use App\DemographicAnime;
 use App\ExplicitGenresAnime;
 use App\GenreAnime;
+use App\Storage\DocumentStore;
 use App\ThemeAnime;
 use Illuminate\Support\Collection;
 
@@ -13,7 +14,7 @@ final class AnimeGenresRepository extends DatabaseRepository implements GenreRep
 {
     public function __construct()
     {
-        parent::__construct(fn () => GenreAnime::query(), fn ($x, $y) => GenreAnime::search($x, $y));
+        parent::__construct(fn () => app(DocumentStore::class)->query(GenreAnime::class), fn ($x, $y) => GenreAnime::search($x, $y));
     }
 
     public function genres(): Collection

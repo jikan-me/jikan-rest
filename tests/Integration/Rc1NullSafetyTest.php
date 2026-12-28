@@ -6,8 +6,8 @@ namespace Tests\Integration;
 
 use App\Http\Resources\V4\ReviewsResource;
 use App\Person;
+use App\Storage\DocumentStore;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -45,13 +45,13 @@ final class Rc1NullSafetyTest extends TestCase
             'genres' => [['mal_id' => null, 'name' => 'Ghost', 'url' => 'x', 'count' => 1], ['mal_id' => 1, 'name' => 'Action', 'url' => 'u', 'count' => 5]],
             'explicit_genres' => [], 'themes' => [], 'demographics' => [],
         ], 'getMangaGenres');
-        DB::table('genres_anime')->delete();
+        app(DocumentStore::class)->query('genres_anime')->delete();
 
         $this->artisan('indexer:genres')->assertExitCode(0);
 
-        $this->assertSame([1], DB::table('genres_anime')->pluck('mal_id')->all());
-        DB::table('genres_anime')->delete();
-        DB::table('genres_manga')->delete();
+        $this->assertSame([1], app(DocumentStore::class)->query('genres_anime')->pluck('mal_id')->all());
+        app(DocumentStore::class)->query('genres_anime')->delete();
+        app(DocumentStore::class)->query('genres_manga')->delete();
     }
 
     public function test_magazine_indexer_skips_entries_without_mal_id(): void
@@ -59,12 +59,12 @@ final class Rc1NullSafetyTest extends TestCase
         $this->bindFakeParser('getMagazines', [
             'magazines' => [['mal_id' => null, 'name' => 'Ghost', 'url' => 'x', 'count' => 1], ['mal_id' => 7, 'name' => 'Jump', 'url' => 'u', 'count' => 5]],
         ]);
-        DB::table('magazines')->delete();
+        app(DocumentStore::class)->query('magazines')->delete();
 
         $this->artisan('indexer:common')->assertExitCode(0);
 
-        $this->assertSame([7], DB::table('magazines')->pluck('mal_id')->all());
-        DB::table('magazines')->delete();
+        $this->assertSame([7], app(DocumentStore::class)->query('magazines')->pluck('mal_id')->all());
+        app(DocumentStore::class)->query('magazines')->delete();
     }
 
     public function test_openapi_marks_the_rc1_nullable_fields_and_documents_anime_character_favorites(): void

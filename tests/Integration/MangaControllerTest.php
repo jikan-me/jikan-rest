@@ -5,9 +5,9 @@
 namespace Tests\Integration;
 
 use App\Manga;
+use App\Storage\DocumentStore;
 use App\Testing\ScoutFlush;
 use App\Testing\SyntheticMongoDbTransaction;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class MangaControllerTest extends TestCase
@@ -143,7 +143,7 @@ class MangaControllerTest extends TestCase
             'comments' => 0,
             'excerpt' => 'Here are the North American anime & manga releases for September Week 1: September 1 - 7 Anime Releases Africa no Salaryman (TV) (Africa Salaryman) Complete Coll...',
         ]]);
-        DB::table('manga_news')->insert($document);
+        app(DocumentStore::class)->query('manga_news')->insert($document);
         $this->get('/v4/manga/1/news')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -191,7 +191,7 @@ class MangaControllerTest extends TestCase
             ]],
             'pictures'
         );
-        DB::table('manga_pictures')->insert($document);
+        app(DocumentStore::class)->query('manga_pictures')->insert($document);
         $this->get('/v4/manga/1/pictures')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -236,7 +236,7 @@ class MangaControllerTest extends TestCase
                 ],
             ]
         );
-        DB::table('manga_stats')->insert($document);
+        app(DocumentStore::class)->query('manga_stats')->insert($document);
         $this->get('/v4/manga/1/statistics')
             ->assertStatus(200)
             ->assertJsonStructure(['data' => [
@@ -275,7 +275,7 @@ class MangaControllerTest extends TestCase
                 ],
             ],
         ], 'topics');
-        DB::table('manga_forum')->insert($document);
+        app(DocumentStore::class)->query('manga_forum')->insert($document);
         $this->get('/v4/manga/1/forum')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -302,7 +302,7 @@ class MangaControllerTest extends TestCase
     public function testMoreInfo()
     {
         $document = $this->dummyScraperResultDocument('/v4/manga/1/moreinfo', 'manga', ['moreinfo' => 'asd']);
-        DB::table('manga_moreinfo')->insert($document);
+        app(DocumentStore::class)->query('manga_moreinfo')->insert($document);
         $this->get('/v4/manga/1/moreinfo')
             ->assertStatus(200)
             ->assertJsonStructure(['data' => [
@@ -350,7 +350,7 @@ class MangaControllerTest extends TestCase
                 ],
             ],
         ]);
-        DB::table('manga_reviews')->insert($document);
+        app(DocumentStore::class)->query('manga_reviews')->insert($document);
         $this->get('/v4/manga/1/reviews')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -428,7 +428,7 @@ class MangaControllerTest extends TestCase
                 ],
             ],
         ]);
-        DB::table('manga_recommendations')->insert($document);
+        app(DocumentStore::class)->query('manga_recommendations')->insert($document);
         $this->get('/v4/manga/1/recommendations')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -483,7 +483,7 @@ class MangaControllerTest extends TestCase
                 'date' => '2023-01-31T22:34:00+00:00',
             ],
         ]);
-        DB::table('manga_userupdates')->insert($document);
+        app(DocumentStore::class)->query('manga_userupdates')->insert($document);
         $this->get('/v4/manga/1/userupdates')
             ->assertStatus(200)
             ->assertJsonStructure([

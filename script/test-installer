@@ -16,3 +16,14 @@ test ! -e storage
 if ./install.sh --server invalid >/dev/null 2>&1; then exit 1; fi
 if COMPOSER_BIN="$scratch/missing" ./install.sh --check >/dev/null 2>&1; then exit 1; fi
 test ! -e .env
+
+unset DB_CONNECTION SCOUT_DRIVER
+./install.sh --profile=edge --yes --server serve --dry-run >preview
+grep -q 'edge / database sqlite / search none' preview
+grep -q 'jikan:prepare-store' preview
+grep -q 'jikan:doctor' preview
+./install.sh --profile=standard --yes --dry-run >preview
+grep -q 'standard / database mongodb' preview
+if ./install.sh --profile=edge --with-typesense --dry-run >/dev/null 2>&1; then exit 1; fi
+if ./install.sh --profile=standard --database=sqlite --dry-run >/dev/null 2>&1; then exit 1; fi
+test ! -e .env

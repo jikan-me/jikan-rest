@@ -745,12 +745,6 @@ parameters:
 			path: app/IsoDateFormatter.php
 
 		-
-			message: '#^Method App\\JikanApiModel\:\:scopeRandom\(\) has parameter \$query with generic class MongoDB\\Laravel\\Eloquent\\Builder but does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/JikanApiModel.php
-
-		-
 			message: '#^Method App\\JikanApiModel\:\:scopeRandom\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
 			identifier: missingType.generics
 			count: 1
@@ -979,12 +973,6 @@ parameters:
 			path: app/Providers/SerializerFactory.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Connection\:\:getDatabase\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Providers/SourceHeartbeatProvider.php
-
-		-
 			message: '#^Method App\\Repositories\\AnimeGenresRepository\:\:all\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
 			identifier: missingType.generics
 			count: 1
@@ -1177,32 +1165,8 @@ parameters:
 			path: app/Services/DefaultScoutSearchService.php
 
 		-
-			message: '#^Method App\\Services\\MongoSearchService\:\:search\(\) never returns Illuminate\\Database\\Eloquent\\Builder so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: app/Services/MongoSearchService.php
-
-		-
-			message: '#^Method App\\Services\\MongoSearchService\:\:search\(\) never returns Laravel\\Scout\\Builder so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: app/Services/MongoSearchService.php
-
-		-
 			message: '#^Method App\\Services\\MongoSearchService\:\:search\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
 			identifier: missingType.generics
-			count: 1
-			path: app/Services/MongoSearchService.php
-
-		-
-			message: '#^Method App\\Services\\MongoSearchService\:\:search\(\) return type with generic class Laravel\\Scout\\Builder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Services/MongoSearchService.php
-
-		-
-			message: '#^Method App\\Services\\MongoSearchService\:\:search\(\) should return Illuminate\\Database\\Eloquent\\Builder\|Laravel\\Scout\\Builder but returns MongoDB\\Laravel\\Query\\Builder\.$#'
-			identifier: return.type
 			count: 1
 			path: app/Services/MongoSearchService.php
 

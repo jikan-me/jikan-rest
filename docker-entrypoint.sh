@@ -26,6 +26,11 @@ fi
 # Cache config now that runtime env + (optionally) injected secrets are in the
 # .env file — baking it at image build time would freeze per-deployment values.
 php /app/artisan config:cache
+if [ "${DB_CONNECTION:-}" = sqlite ]; then
+  if [ "${OCTANE_WORKERS:-1}" != 1 ]; then echo "SQLite uses one HTTP worker" >&2; fi
+  export OCTANE_WORKERS=1
+  php /app/artisan jikan:prepare-store
+fi
 php /app/artisan jikan:doctor --config-only
 
 # Run the Laravel scheduler in the background (supercronic).

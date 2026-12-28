@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands\Indexer;
 
+use App\Storage\DocumentStore;
 use App\Support\HttpHelper;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Jikan\Request\Genre\AnimeGenresRequest;
 use Jikan\Request\Genre\MangaGenresRequest;
 
@@ -70,7 +70,7 @@ class GenreIndexer extends Command
             if (($item['mal_id'] ?? null) === null) {
                 continue; // MyAnimeList list entry without an id (jikan >= v5.0.0-beta.3 returns null)
             }
-            $result = DB::table('genres_anime')
+            $result = app(DocumentStore::class)->query('genres_anime')
                 ->updateOrInsert(
                     [
                         'mal_id' => $item['mal_id'],
@@ -91,7 +91,7 @@ class GenreIndexer extends Command
             if (($item['mal_id'] ?? null) === null) {
                 continue; // MyAnimeList list entry without an id (jikan >= v5.0.0-beta.3 returns null)
             }
-            $result = DB::table('explicit_genres_anime')
+            $result = app(DocumentStore::class)->query('explicit_genres_anime')
                 ->updateOrInsert(
                     [
                         'mal_id' => $item['mal_id'],
@@ -112,7 +112,7 @@ class GenreIndexer extends Command
             if (($item['mal_id'] ?? null) === null) {
                 continue; // MyAnimeList list entry without an id (jikan >= v5.0.0-beta.3 returns null)
             }
-            $result = DB::table('themes_anime')
+            $result = app(DocumentStore::class)->query('themes_anime')
                 ->updateOrInsert(
                     [
                         'mal_id' => $item['mal_id'],
@@ -133,7 +133,7 @@ class GenreIndexer extends Command
             if (($item['mal_id'] ?? null) === null) {
                 continue; // MyAnimeList list entry without an id (jikan >= v5.0.0-beta.3 returns null)
             }
-            $result = DB::table('demographics_anime')
+            $result = app(DocumentStore::class)->query('demographics_anime')
                 ->updateOrInsert(
                     [
                         'mal_id' => $item['mal_id'],
@@ -173,7 +173,7 @@ class GenreIndexer extends Command
             if (($item['mal_id'] ?? null) === null) {
                 continue; // MyAnimeList list entry without an id (jikan >= v5.0.0-beta.3 returns null)
             }
-            $result = DB::table('genres_manga')
+            $result = app(DocumentStore::class)->query('genres_manga')
                 ->updateOrInsert(
                     [
                         'mal_id' => $item['mal_id'],
@@ -194,7 +194,7 @@ class GenreIndexer extends Command
             if (($item['mal_id'] ?? null) === null) {
                 continue; // MyAnimeList list entry without an id (jikan >= v5.0.0-beta.3 returns null)
             }
-            $result = DB::table('explicit_genres_manga')
+            $result = app(DocumentStore::class)->query('explicit_genres_manga')
                 ->updateOrInsert(
                     [
                         'mal_id' => $item['mal_id'],
@@ -215,7 +215,7 @@ class GenreIndexer extends Command
             if (($item['mal_id'] ?? null) === null) {
                 continue; // MyAnimeList list entry without an id (jikan >= v5.0.0-beta.3 returns null)
             }
-            $result = DB::table('themes_manga')
+            $result = app(DocumentStore::class)->query('themes_manga')
                 ->updateOrInsert(
                     [
                         'mal_id' => $item['mal_id'],
@@ -236,7 +236,7 @@ class GenreIndexer extends Command
             if (($item['mal_id'] ?? null) === null) {
                 continue; // MyAnimeList list entry without an id (jikan >= v5.0.0-beta.3 returns null)
             }
-            $result = DB::table('demographics_manga')
+            $result = app(DocumentStore::class)->query('demographics_manga')
                 ->updateOrInsert(
                     [
                         'mal_id' => $item['mal_id'],

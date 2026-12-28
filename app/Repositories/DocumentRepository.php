@@ -2,7 +2,7 @@
 
 namespace App\Repositories;
 
-use Illuminate\Support\Facades\DB;
+use App\Storage\DocumentStore;
 
 /**
  * Represents a table in the document database which doesn't have a model representation in the code base.
@@ -13,7 +13,7 @@ final class DocumentRepository extends DatabaseRepository
 
     public function __construct(string $tableName)
     {
-        parent::__construct(fn () => DB::table($tableName), fn ($x, $y) => throw new \Exception('Not supported'));
+        parent::__construct(fn () => app(DocumentStore::class)->query($tableName), fn ($x, $y) => throw new \Exception('Not supported'));
         $this->tableName = $tableName;
     }
 

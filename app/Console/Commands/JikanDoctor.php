@@ -6,6 +6,7 @@ use App\Operations\Readiness;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
+use Meilisearch\Client;
 use Throwable;
 
 final class JikanDoctor extends Command
@@ -34,6 +35,15 @@ final class JikanDoctor extends Command
                 Queue::size();
             } catch (Throwable) {
                 $failed[] = 'queue';
+            }
+            if (config('scout.driver') === 'meilisearch') {
+                try {
+                    if (!app(Client::class)->isHealthy()) {
+                        $failed[] = 'search';
+                    }
+                } catch (Throwable) {
+                    $failed[] = 'search';
+                }
             }
             if (config('scout.driver') === 'typesense') {
                 try {

@@ -8,6 +8,9 @@
 # re-run. See docs/SETUP.md and the normalized script/ wrappers.
 #
 # Flags
+#   --profile=edge|standard                Edge uses SQLite. Standard defaults to MongoDB.
+#   --database=mongodb|pgsql|sqlite        select storage for the chosen profile
+#   --search=none|typesense|meilisearch    connect to an existing search service
 #   --server swoole|frankenphp|serve       runtime (default swoole; needs ext-swoole)
 #   --env=local|production                 cardinal env (default local)
 #   --no-dev                               composer --no-dev (production deps)
@@ -96,11 +99,19 @@ ask_list() { # $1 prompt  $2 choices-comma  $3 default  -> REPLY_LIST
   fi
 }
 
+PROFILE=""
+STORE=""
+ENGINE=""
+WORKERS=""
 INTERACTIVE=0
 if is_tty && [[ $# == 0 ]]; then INTERACTIVE=1; fi
 # ------------------------------------------------------------- parse arguments
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --interactive) INTERACTIVE=1; shift ;;
+    --profile=*) PROFILE="${1#*=}"; shift ;;
+    --database=*) STORE="${1#*=}"; shift ;;
+    --search=*) ENGINE="${1#*=}"; shift ;;
     --server)        [[ $# -gt 1 ]] || die "--server requires a runtime"; SERVER="$2"; shift 2 ;;
     --server=*)      SERVER="${1#*=}"; shift ;;
     --env=*)         APP_ENV_MODE="${1#*=}"; shift ;;
@@ -125,16 +136,48 @@ case "$SERVER" in swoole|frankenphp|serve) ;; *) die "unknown --server=$SERVER" 
 case "$APP_ENV_MODE" in local|production) ;; *) die "unknown --env=$APP_ENV_MODE" ;; esac
 if [[ "$INTERACTIVE" == "1" ]]; then
   printf '\n%s interactive? press Enter to accept the default at each prompt.\n' "$VERSION"
+  ask_list "Deployment profile" "standard,edge" "standard"; PROFILE="$REPLY_LIST"
+  if [[ "$PROFILE" == standard ]]; then
+    ask_list "Database" "mongodb,pgsql" "mongodb"; STORE="$REPLY_LIST"
+    ask_list "Search service" "none,typesense,meilisearch" "none"; ENGINE="$REPLY_LIST"
+  fi
   ask_list "Application environment" "local,production" "local"; APP_ENV_MODE="$REPLY_LIST"
   ask_list "Runtime server" "swoole,frankenphp,serve" "swoole"; SERVER="$REPLY_LIST"
   ask_yn "Install dev dependencies (PHPUnit, PHPStan, Pint, …)" "y"; [[ "$REPLY_YN" == "n" ]] && DEV_DEPS=0
   printf '\nOptional integrations (each defaults to no):\n'
   ask_yn "  Redis (cache/queue)" "n"; [[ "$REPLY_YN" == "y" ]] && REDIS=1
-  ask_yn "  Typesense (search engine)" "n"; [[ "$REPLY_YN" == "y" ]] && TYPESENSE=1
+  if [[ "$ENGINE" == typesense ]]; then
+    ask_yn "  Install a local Typesense binary" "n"; [[ "$REPLY_YN" == "y" ]] && TYPESENSE=1
+  fi
   ask_yn "  backend-quality-suite (audit CLI)" "n"; [[ "$REPLY_YN" == "y" ]] && BACKEND_SUITE=1
   ask_yn "  Laravel skills (laravel/boost)" "n"; [[ "$REPLY_YN" == "y" ]] && SKILLS=1
   ask_yn "  Seed genres/magazines now" "n"; [[ "$REPLY_YN" == "y" ]] && SEED=1
   printf '\n'
+fi
+
+if [[ -z "$PROFILE" && ( -n "$STORE" || -n "$ENGINE" ) ]]; then PROFILE=standard; fi
+if [[ "$TYPESENSE" == 1 && -n "$PROFILE" ]]; then
+  [[ -z "$ENGINE" || "$ENGINE" == typesense ]] || die "Conflicting search engines."
+  ENGINE=typesense
+fi
+case "$PROFILE" in
+  edge)
+    STORE="${STORE:-sqlite}"; ENGINE="${ENGINE:-none}"; WORKERS=" --workers=1"
+    [[ "$STORE" == sqlite && "$ENGINE" == none ]] || die "Edge requires SQLite and native search."
+    ;;
+  standard)
+    STORE="${STORE:-mongodb}"; ENGINE="${ENGINE:-none}"
+    [[ "$STORE" == mongodb || "$STORE" == pgsql ]] || die "Standard requires mongodb or pgsql."
+    case "$ENGINE" in none|typesense|meilisearch) ;; *) die "Unsupported search service" ;; esac
+    ;;
+  "") ;;
+  *) die "Unknown deployment profile. Choose edge or standard." ;;
+esac
+if [[ -n "$PROFILE" ]]; then
+  say "Profile $PROFILE / database $STORE / search $ENGINE"
+  if [[ -n "${DB_CONNECTION:-}" && "$DB_CONNECTION" != "$STORE" ]]; then
+    die "DB_CONNECTION overrides the chosen profile. Unset it or choose the same database."
+  fi
 fi
 
 # --------------------------------------------------------------- prerequisites
@@ -162,7 +205,11 @@ check_prereqs() {
   else
     ok "Composer: $COMPOSER"
   fi
-  if have mongosh && mongosh --quiet --eval 'db.runCommand({ping:1}).ok' >/dev/null 2>&1; then
+  if [[ "$STORE" == sqlite || "$STORE" == pgsql ]]; then
+    if ! "$PHP" -r 'exit(extension_loaded("pdo_".$argv[1]) ? 0 : 1);' "$STORE"; then
+      warn "Install pdo_$STORE for this database."; missing=1
+    fi
+  elif have mongosh && mongosh --quiet --eval 'db.runCommand({ping:1}).ok' >/dev/null 2>&1; then
     ok "MongoDB reachable"
   else
     # Not fatal: MongoDB may be remote, or mongosh absent. The app reads DB_HOST from .env.
@@ -195,11 +242,28 @@ set_env() {
   ' "$1" "$2"
 }
 
+if [[ -n "$PROFILE" && -f .env && "$DRY" == 0 ]]; then
+  backup="$(mktemp .env.backup.XXXXXXXX)"
+  cat .env >"$backup"
+  ok "Previous configuration saved in $backup"
+fi
 if [[ ! -f .env ]]; then
   run cp .env.dist .env
   [[ "$DRY" == "1" ]] || say "Created .env from .env.dist"
 fi
 set_env APP_ENV "$APP_ENV_MODE"
+if [[ -n "$PROFILE" ]]; then
+  set_env JIKAN_PROFILE "$PROFILE"
+  set_env DB_CONNECTION "$STORE"
+  set_env SCOUT_DRIVER "$ENGINE"
+  if [[ "$PROFILE" == edge ]]; then
+    set_env OCTANE_WORKERS 1
+    set_env QUEUE_CONNECTION sync
+  else
+    set_env OCTANE_WORKERS auto
+    set_env QUEUE_CONNECTION database
+  fi
+fi
 
 # --------------------------------------------------------------------- deps
 say "Composer install"
@@ -268,6 +332,22 @@ if [[ "$SKILLS" == "1" ]]; then
   ok "skills installed under .ai/skills/"
 fi
 
+if [[ -n "$PROFILE" ]]; then
+  run "$PHP" artisan config:clear
+  if [[ "$STORE" != mongodb ]]; then run "$PHP" artisan jikan:prepare-store; fi
+  run "$PHP" artisan jikan:doctor || die "Check provider settings in .env, start the selected services and run php artisan jikan:doctor again."
+  if [[ "$DRY" != 1 ]]; then
+    "$PHP" -r '
+      require "vendor/autoload.php";
+      $app = require "bootstrap/app.php";
+      $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+      $count = app(App\Storage\DocumentStore::class)->count("anime");
+      echo "Stored anime: ".$count.PHP_EOL;
+      if (!$count) echo "Empty catalogue. Start the API and set APP_URL before running php artisan indexer:anime.".PHP_EOL;
+    '
+  fi
+fi
+
 if [[ "$SEED" == "1" ]]; then
   say "Seeding genres and magazines"
   run "$PHP" artisan indexer:genres
@@ -303,8 +383,8 @@ PHP_SHOWN="$PHP"; [[ "$PHP" == "$(command -v php || true)" ]] && PHP_SHOWN="php"
 start_hint() {
   case "$SERVER" in
     serve)      echo "  $PHP_SHOWN artisan serve --host=127.0.0.1 --port=8000" ;;
-    swoole)     echo "  $PHP_SHOWN artisan octane:start --server=swoole --port=8000" ;;
-    frankenphp) echo "  $PHP_SHOWN artisan octane:start --server=frankenphp --port=8000" ;;
+    swoole)     echo "  $PHP_SHOWN artisan octane:start --server=swoole --port=8000$WORKERS" ;;
+    frankenphp) echo "  $PHP_SHOWN artisan octane:start --server=frankenphp --port=8000$WORKERS" ;;
   esac
 }
 

@@ -3,8 +3,9 @@
 namespace App;
 
 use App\Filters\FilterQueryString;
+use App\Storage\DocumentQuery;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
-use MongoDB\Laravel\Eloquent\Builder;
 use MongoDB\Laravel\Eloquent\Model;
 
 /**
@@ -16,6 +17,24 @@ use MongoDB\Laravel\Eloquent\Model;
 class JikanApiModel extends Model
 {
     use FilterQueryString;
+
+    protected function newBaseQueryBuilder()
+    {
+        if (config('database.default') === 'mongodb') {
+            return parent::newBaseQueryBuilder();
+        }
+
+        return new DocumentQuery($this->getConnection());
+    }
+
+    /** @return Builder<static> */
+    public function newEloquentBuilder($query)
+    {
+        /** @var Builder<static> $builder */
+        $builder = $query instanceof DocumentQuery ? new Builder($query) : parent::newEloquentBuilder($query);
+
+        return $builder;
+    }
 
     /**
      * The list of parameters which can be used to filter the result-set from the database.
@@ -48,9 +67,23 @@ class JikanApiModel extends Model
         return $query->whereIn('mal_id', $ids);
     }
 
-    /** @noinspection PhpUnused */
+    /** @param Builder<static> $query */
     public function scopeRandom(Builder $query, int $numberOfRandomItems = 1, bool $sfw = false, bool $unapproved = false): Collection
     {
+        if (config('database.default') !== 'mongodb') {
+            if ($sfw) {
+                foreach ($this->sfwExclusions() as $key => $value) {
+                    $query->where($key, '!=', $value);
+                }
+            }
+            if ($unapproved) {
+                $query->where('approved', false);
+            }
+
+            return $query->inRandomOrder()->limit($numberOfRandomItems)->get();
+        }
+
+        /** @var \MongoDB\Laravel\Eloquent\Builder<static> $query */
         return $query->raw(function (\MongoDB\Collection $collection) use ($numberOfRandomItems, $sfw, $unapproved) {
             $sfwFilter = array_map(fn ($excludedValue) => ['$ne' => $excludedValue], $this->sfwExclusions());
 

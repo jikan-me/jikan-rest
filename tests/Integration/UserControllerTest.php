@@ -5,10 +5,10 @@
 namespace Tests\Integration;
 
 use App\Profile;
+use App\Storage\DocumentStore;
 use App\Testing\ScoutFlush;
 use App\Testing\SyntheticMongoDbTransaction;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Jikan\Model\Recommendations\UserRecommendations;
 use Jikan\Model\User\AnimeStats;
 use Jikan\Model\User\Favorites;
@@ -360,7 +360,7 @@ class UserControllerTest extends TestCase
                 ],
             ],
         ]);
-        DB::table('users_history')->insert($document);
+        app(DocumentStore::class)->query('users_history')->insert($document);
         $this->get('/v4/users/purplepinapples/history/anime')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -395,7 +395,7 @@ class UserControllerTest extends TestCase
                 ],
             ],
         ]);
-        DB::table('users_history')->insert($document);
+        app(DocumentStore::class)->query('users_history')->insert($document);
         $this->get('/v4/users/nekomata1037/history/manga')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -423,7 +423,7 @@ class UserControllerTest extends TestCase
             'last_online' => Carbon::now()->toAtomString(),
             'friends_since' => Carbon::now()->toAtomString(),
         ]]);
-        DB::table('users_friends')->insert($document);
+        app(DocumentStore::class)->query('users_friends')->insert($document);
         $this->get('/v4/users/nekomata1037/friends')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -497,7 +497,7 @@ class UserControllerTest extends TestCase
                 ],
             ],
         ]);
-        DB::table('users_recommendations')->insert($document);
+        app(DocumentStore::class)->query('users_recommendations')->insert($document);
         $this->get('/v4/users/xinil/recommendations')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -606,7 +606,7 @@ class UserControllerTest extends TestCase
                 'title' => 'Asatte Dance',
             ],
         ]]);
-        DB::table('users_reviews')->insert($document);
+        app(DocumentStore::class)->query('users_reviews')->insert($document);
         $this->get('/v4/users/xinil/reviews')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -668,7 +668,7 @@ class UserControllerTest extends TestCase
             'name' => 'a',
             'url' => $this->faker->url(),
         ]]);
-        DB::table('users_clubs')->insert($document);
+        app(DocumentStore::class)->query('users_clubs')->insert($document);
         $this->get('/v4/users/nekomata1037/clubs')
             ->assertStatus(200)
             ->assertJsonStructure([

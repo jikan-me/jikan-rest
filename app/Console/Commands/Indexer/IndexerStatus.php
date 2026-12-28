@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands\Indexer;
 
+use App\Storage\DocumentStore;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class IndexerStatus extends Command
@@ -24,7 +24,7 @@ class IndexerStatus extends Command
         $failed = Storage::exists('indexer/indexer_anime.failed')
             ? count((array) json_decode((string) Storage::get('indexer/indexer_anime.failed'), true))
             : 0;
-        $stored = (int) DB::table('anime')->count();
+        $stored = (int) app(DocumentStore::class)->query('anime')->count();
 
         $status = [
             'total_mal_ids' => $total,

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Storage\DocumentStore;
 use App\Support\AliasNormalizer;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -93,11 +94,7 @@ class DataQuality extends Command
         $projection = array_fill_keys(['mal_id', 'titles', ...array_values($fields)], 1);
         $sample = [];
         $count = 0;
-        $cursor = $this->collection($collection)->find([], [
-            'projection' => $projection,
-            'typeMap' => ['root' => 'array', 'document' => 'array', 'array' => 'array'],
-        ]);
-        /** @var array<string, mixed> $row The query type map returns arrays at every level. */
+        $cursor = app(DocumentStore::class)->scan($collection);
         foreach ($cursor as $row) {
             $byType = [];
             foreach ((array) ($row['titles'] ?? []) as $entry) {
@@ -132,6 +129,14 @@ class DataQuality extends Command
 
     private function duplicates(string $collectionName, int $limit): void
     {
+        if (config('database.default') !== 'mongodb') {
+            $ids = app(DocumentStore::class)->query($collectionName)->pluck('mal_id')->countBy()->filter(fn ($n) => $n > 1)->keys()->sort()->values();
+            if ($ids->isNotEmpty()) {
+                $this->issues[] = ['check' => "duplicates:{$collectionName}.mal_id", 'count' => $ids->count(), 'sample' => $ids->take($limit)->all()];
+            }
+
+            return;
+        }
         $collection = $this->collection($collectionName);
         $duplicates = $collection->aggregate([
             ['$group' => ['_id' => '$mal_id', 'count' => ['$sum' => 1]]],
@@ -157,14 +162,14 @@ class DataQuality extends Command
      */
     private function references(string $sourceCollection, string $field, string $referenceCollection, int $limit, array $alsoAccept = []): void
     {
-        $referenceIds = array_flip(array_map('intval', $this->collection($referenceCollection)->distinct('mal_id')));
+        $referenceIds = array_flip(array_map('intval', app(DocumentStore::class)->query($referenceCollection)->pluck('mal_id')->all()));
         foreach ($alsoAccept as $extraCollection) {
-            $referenceIds += array_flip(array_map('intval', $this->collection($extraCollection)->distinct('mal_id')));
+            $referenceIds += array_flip(array_map('intval', app(DocumentStore::class)->query($extraCollection)->pluck('mal_id')->all()));
         }
         $broken = [];
         $count = 0;
 
-        $cursor = $this->collection($sourceCollection)->find([], ['projection' => ['mal_id' => 1, $field => 1]]);
+        $cursor = app(DocumentStore::class)->scan($sourceCollection);
         foreach ($cursor as $document) {
             foreach ((array) ($document[$field] ?? []) as $reference) {
                 $id = is_array($reference) || $reference instanceof \ArrayAccess

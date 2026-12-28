@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands\Indexer;
 
+use App\Storage\DocumentStore;
 use App\Support\HttpHelper;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Jikan\Request\Magazine\MagazinesRequest;
 
 class CommonIndexer extends Command
@@ -69,7 +69,7 @@ class CommonIndexer extends Command
             if (($item['mal_id'] ?? null) === null) {
                 continue; // magazine without an id (jikan >= v5.0.0-beta.3 returns null)
             }
-            $result = DB::table('magazines')
+            $result = app(DocumentStore::class)->query('magazines')
                 ->updateOrInsert(
                     [
                         'mal_id' => $item['mal_id'],

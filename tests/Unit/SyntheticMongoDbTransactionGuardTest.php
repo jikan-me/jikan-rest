@@ -12,6 +12,7 @@ final class SyntheticMongoDbTransactionGuardTest extends TestCase
 {
     public function test_it_refuses_loudly_when_the_connection_is_not_the_test_database(): void
     {
+        config(['database.default' => 'mongodb']);
         $originalDatabase = config('database.connections.mongodb.database');
         $disposableDatabase = 'jikan_guard_'.bin2hex(random_bytes(6));
 

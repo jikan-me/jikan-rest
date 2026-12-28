@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Use a clean checkout and disposable services in CI.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+[[ ! -f .env ]] || { echo "Run in a clean CI checkout." >&2; exit 1; }
+case "$1" in
+  sqlite) profile=edge; answers='2\n\n3\n\n\n\n\n\n' ;;
+  mongodb) profile=standard; answers='\n\n\n\n3\n\n\n\n\n\n' ;;
+  pgsql) profile=standard; answers='\n2\n\n\n3\n\n\n\n\n\n' ;;
+  *) exit 2 ;;
+esac
+unset DB_CONNECTION SCOUT_DRIVER APP_KEY QUEUE_CONNECTION
+printf '%b' "$answers" | ./install.sh --interactive
+grep -Fxq "DB_CONNECTION=$1" .env
+php artisan jikan:doctor --json
+./install.sh --profile="$profile" --database="$1" --server serve --yes
+grep -Fxq "JIKAN_PROFILE=$profile" .env
+compgen -G '.env.backup.*' >/dev/null
+php -S 127.0.0.1:18203 -t public >/tmp/jikan-profile.log 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+curl --retry 10 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:18203/up
+script/http-smoke --port 18203

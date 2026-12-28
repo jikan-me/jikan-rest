@@ -39,3 +39,6 @@ bootstrap/cache/*.php
 # RoadRunner artefacts (runtime removed)
 /rr
 .rr.yaml
+
+.env.backup.*
+/database/*.sqlite*

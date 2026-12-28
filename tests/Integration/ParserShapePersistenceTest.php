@@ -2,9 +2,9 @@
 
 namespace Tests\Integration;
 
+use App\Storage\DocumentStore;
 use App\Testing\ScoutFlush;
 use App\Testing\SyntheticMongoDbTransaction;
-use Illuminate\Support\Facades\DB;
 use Jikan\Model\Common\Title;
 use Jikan\Model\Common\Url;
 use Jikan\Model\Producer\Producer;
@@ -46,7 +46,7 @@ final class ParserShapePersistenceTest extends TestCase
     private function clearListCollections(): void
     {
         foreach (self::LIST_COLLECTIONS as $collection) {
-            DB::table($collection)->delete();
+            app(DocumentStore::class)->query($collection)->delete();
         }
     }
 
@@ -88,7 +88,7 @@ final class ParserShapePersistenceTest extends TestCase
             ->assertJsonPath('data.mal_id', 777)
             ->assertJsonPath('data.titles.0.title', 'Studio Pierrot');
 
-        $stored = DB::table('producers')->where('mal_id', 777)->first();
+        $stored = app(DocumentStore::class)->query('producers')->where('mal_id', 777)->first();
         $this->assertNotNull($stored, 'producer must be persisted');
         $stored = (array) $stored;
         $this->assertSame('Studio Pierrot', $stored['name']);

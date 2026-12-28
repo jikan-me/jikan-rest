@@ -4,9 +4,9 @@
 
 namespace Tests\Integration;
 
+use App\Storage\DocumentStore;
 use App\Testing\ScoutFlush;
 use App\Testing\SyntheticMongoDbTransaction;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ReviewsControllerTest extends TestCase
@@ -78,7 +78,7 @@ class ReviewsControllerTest extends TestCase
                 ],
             ],
         ]);
-        DB::table('reviews')->insert($document);
+        app(DocumentStore::class)->query('reviews')->insert($document);
         $this->get('/v4/reviews/anime')
             ->assertStatus(200)
             ->assertJsonStructure([
@@ -189,7 +189,7 @@ class ReviewsControllerTest extends TestCase
                 ],
             ],
         ]);
-        DB::table('reviews')->insert($document);
+        app(DocumentStore::class)->query('reviews')->insert($document);
         $this->get('/v4/reviews/manga')
             ->assertStatus(200)
             ->assertJsonStructure([

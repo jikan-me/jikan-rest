@@ -9,7 +9,7 @@ use MongoDB\Laravel\Eloquent\Model;
 /**
  * @use HasFactory<EpisodeFactory>
  */
-class Episode extends Model
+class Episode extends JikanApiModel
 {
     use HasFactory;
 

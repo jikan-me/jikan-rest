@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Contracts\PeopleRepository;
 use App\Person;
+use App\Storage\DocumentStore;
 use Illuminate\Contracts\Database\Query\Builder as EloquentBuilder;
 use Laravel\Scout\Builder;
 use Laravel\Scout\Builder as ScoutBuilder;
@@ -12,7 +13,7 @@ class DefaultPeopleRepository extends DatabaseRepository implements PeopleReposi
 {
     public function __construct()
     {
-        parent::__construct(fn () => Person::query(), fn ($x, $y) => Person::search($x, $y));
+        parent::__construct(fn () => app(DocumentStore::class)->query(Person::class), fn ($x, $y) => Person::search($x, $y));
     }
 
     /**

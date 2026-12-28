@@ -10,9 +10,9 @@ use App\Manga;
 use App\Person;
 use App\Producers;
 use App\Profile;
+use App\Storage\DocumentStore;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Typesense\Client as Typesense;
 use Typesense\Exceptions\TypesenseClientError;
 
@@ -47,7 +47,7 @@ class SearchDoctor extends Command
                 $collection = $typesense->getCollections()->{$collectionName}->retrieve();
                 $fields = $collection['fields'] ?? [];
                 $row['mal_id_text'] = in_array('mal_id_text', array_column($fields, 'name'), true);
-                $row['stored'] = (int) DB::table($model->getTable())->count();
+                $row['stored'] = (int) app(DocumentStore::class)->query($model->getTable())->count();
 
                 try {
                     $result = $typesense->getCollections()->{$collectionName}->getDocuments()->search(['q' => '*', 'per_page' => 1]);

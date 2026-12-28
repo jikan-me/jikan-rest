@@ -5,9 +5,9 @@
 namespace Tests\Integration;
 
 use App\Club;
+use App\Storage\DocumentStore;
 use App\Testing\ScoutFlush;
 use App\Testing\SyntheticMongoDbTransaction;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ClubControllerTest extends TestCase
@@ -55,7 +55,7 @@ class ClubControllerTest extends TestCase
                 ],
             ],
         ]);
-        DB::table('clubs_members')->insert($document);
+        app(DocumentStore::class)->query('clubs_members')->insert($document);
         $this->get('/v4/clubs/1/members')
             ->assertStatus(200)
             ->assertJsonStructure([

@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Character;
 use App\Contracts\CharacterRepository;
+use App\Storage\DocumentStore;
 use Illuminate\Contracts\Database\Query\Builder as EloquentBuilder;
 use Laravel\Scout\Builder;
 use Laravel\Scout\Builder as ScoutBuilder;
@@ -12,7 +13,7 @@ final class DefaultCharacterRepository extends DatabaseRepository implements Cha
 {
     public function __construct()
     {
-        parent::__construct(fn () => Character::query(), fn ($x, $y) => Character::search($x, $y));
+        parent::__construct(fn () => app(DocumentStore::class)->query(Character::class), fn ($x, $y) => Character::search($x, $y));
     }
 
     /**

@@ -34,7 +34,7 @@ return [
             'driver' => 'sync',
         ],
 
-        'database' => [
+        'database' => env('DB_CONNECTION', 'mongodb') !== 'mongodb' ? ['driver' => 'database', 'connection' => env('DB_CONNECTION'), 'table' => 'jobs', 'queue' => 'default', 'retry_after' => 90] : [
             'driver' => 'mongodb',
             'connection' => 'mongodb',
             'dsn' => 'mongodb+srv://'.env('DB_USERNAME', 'jikan').':'.env('DB_PASSWORD', '').'@'.env('MONGODB_DSN', ''),

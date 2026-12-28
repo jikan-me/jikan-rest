@@ -1,0 +1,14 @@
+services:
+  edge:
+    build:
+      context: .
+      target: edge
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - catalogue:/data
+    environment:
+      APP_KEY: "$APP_KEY"
+      APP_URL: http://127.0.0.1:8080
+volumes:
+  catalogue:

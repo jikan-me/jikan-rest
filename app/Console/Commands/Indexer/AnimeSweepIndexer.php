@@ -3,8 +3,8 @@
 namespace App\Console\Commands\Indexer;
 
 use App\Exceptions\Console\FileNotFoundException;
+use App\Storage\DocumentStore;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -52,22 +52,22 @@ class AnimeSweepIndexer extends Command
         $malIds = array_fill_keys($this->fetchMalIds(), null);
 
         echo "Loading MAL IDs from local DB\n";
-        $results = DB::table('anime')->select('mal_id', '_id')->get();
+        $results = app(DocumentStore::class)->query('anime')->pluck('mal_id');
 
         echo "Compare MAL IDs\n";
         $remove = [];
 
         foreach ($results as $result) {
-            if (!array_key_exists($result['mal_id'], $malIds)) {
-                echo 'Removing https://myanimelist.net/anime/'.$result['mal_id']."\n";
-                $remove[] = $result['_id'];
+            if (!array_key_exists($result, $malIds)) {
+                echo 'Removing https://myanimelist.net/anime/'.$result."\n";
+                $remove[] = $result;
             }
         }
 
         echo "\n\n".count($remove);
 
         echo "Delete removed MAL IDs\n";
-        DB::table('anime')->whereIn('_id', $remove)->delete();
+        app(DocumentStore::class)->query('anime')->whereIn('mal_id', $remove)->delete();
     }
 
     /**
