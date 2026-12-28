@@ -22,7 +22,7 @@ jobs:
         php: ['8.4']
     services:
       mongodb:
-        image: mongo:7.0   # 8.0+ refuses kernel >= 6.19 (SERVER-121912), which GitHub runners now ship
+        image: mongo:8.0   # needs 8.0.37+ on GitHub runners' kernels (SERVER-121912, SERVER-131779)
         ports:
           - 27017:27017
         options: >-
@@ -270,7 +270,7 @@ jobs:
       # SCOUT_DRIVER intentionally unset (engine-less Mongo $text), same as tests.
     services:
       mongodb:
-        image: mongo:7.0   # see the note on the first job
+        image: mongo:8.0   # see the note on the first job
         ports: [27017:27017]
         options: >-
           --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"

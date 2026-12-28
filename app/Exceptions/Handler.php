@@ -14,6 +14,7 @@ use Illuminate\Validation\ValidationException;
 use Jikan\Exception\BadResponseException as JikanBadResponseException;
 use Jikan\Exception\ParserException;
 use Predis\Connection\ConnectionException;
+use Predis\Connection\Resource\Exception\StreamInitException;
 use Symfony\Component\HttpClient\Exception\TimeoutException;
 use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
@@ -75,8 +76,9 @@ class Handler extends ExceptionHandler
         $githubReport = GithubReport::make($e, $request);
         $this->reportToSentry($e);
 
-        // ConnectionException from Redis server
-        if ($e instanceof ConnectionException) {
+        // Redis unreachable: Predis 3 throws StreamInitException when the connection cannot be
+        // opened, ConnectionException when an open one fails.
+        if ($e instanceof ConnectionException || $e instanceof StreamInitException) {
             /*
              * Redis
              * Remove sensitive information from production
