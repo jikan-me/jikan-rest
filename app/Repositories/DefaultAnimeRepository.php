@@ -7,6 +7,7 @@ use App\Contracts\AnimeRepository;
 use App\Enums\AnimeScheduleFilterEnum;
 use App\Enums\AnimeStatusEnum;
 use App\Enums\AnimeTypeEnum;
+use App\Storage\DocumentStore;
 use Illuminate\Contracts\Database\Query\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
@@ -18,7 +19,7 @@ final class DefaultAnimeRepository extends DatabaseRepository implements AnimeRe
 {
     public function __construct()
     {
-        parent::__construct(fn () => Anime::query(), fn ($x, $y) => Anime::search($x, $y));
+        parent::__construct(fn () => app(DocumentStore::class)->query(Anime::class), fn ($x, $y) => Anime::search($x, $y));
     }
 
     /**

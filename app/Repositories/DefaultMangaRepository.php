@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Contracts\MangaRepository;
 use App\Enums\MangaStatusEnum;
 use App\Manga;
+use App\Storage\DocumentStore;
 use Illuminate\Contracts\Database\Query\Builder as EloquentBuilder;
 use Laravel\Scout\Builder;
 use Laravel\Scout\Builder as ScoutBuilder;
@@ -13,7 +14,7 @@ final class DefaultMangaRepository extends DatabaseRepository implements MangaRe
 {
     public function __construct()
     {
-        parent::__construct(fn () => Manga::query(), fn ($x, $y) => Manga::search($x, $y));
+        parent::__construct(fn () => app(DocumentStore::class)->query(Manga::class), fn ($x, $y) => Manga::search($x, $y));
     }
 
     /**

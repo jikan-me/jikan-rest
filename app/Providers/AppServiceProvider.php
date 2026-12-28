@@ -47,6 +47,8 @@ use App\Services\SearchEngineSearchService;
 use App\Services\SearchService;
 use App\Services\TypesenseCollectionDescriptor;
 use App\Services\TypeSenseScoutSearchService;
+use App\Storage\DocumentStore;
+use App\Storage\MongoStore;
 use App\Support\CacheOptions;
 use App\Support\DefaultMediator;
 use App\Support\JikanConfig;
@@ -119,6 +121,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->singleton(DocumentStore::class, MongoStore::class);
         $this->registerSentry();
 
         // Custom exception handler (JSON rendering lives in App\Exceptions\Handler).

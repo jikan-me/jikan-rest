@@ -343,30 +343,6 @@ parameters:
 			path: app/Providers/AppServiceProvider.php
 
 		-
-			message: '#^Cannot access offset ''health'' on array\|object\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Providers/SourceHeartbeatProvider.php
-
-		-
-			message: '#^Cannot access offset ''status'' on array\|object\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Providers/SourceHeartbeatProvider.php
-
-		-
-			message: '#^Cannot access offset ''timestamp'' on array\|object\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Providers/SourceHeartbeatProvider.php
-
-		-
-			message: '#^Cannot access offset ''timestamp'' on non\-empty\-array\|object\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Providers/SourceHeartbeatProvider.php
-
-		-
 			message: '#^Method App\\Providers\\SourceHeartbeatProvider\:\:getRecentEvents\(\) should return array\<int, array\{int, int, int\}\> but returns array\<int, array\<mixed\>\>\.$#'
 			identifier: return.type
 			count: 1

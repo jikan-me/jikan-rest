@@ -3,10 +3,8 @@
 namespace App\Providers;
 
 use App\Events\SourceHeartbeatEvent;
-use Illuminate\Support\Facades\DB;
+use App\Storage\DocumentStore;
 use Illuminate\Support\ServiceProvider;
-use MongoDB\Collection;
-use MongoDB\Database;
 
 /**
  * Source-heartbeat (MAL availability) storage & scoring.
@@ -25,12 +23,12 @@ class SourceHeartbeatProvider extends ServiceProvider
 
     public static function isFailoverEnabled(): bool
     {
-        return self::failoverMetaCollection()->findOne(['_id' => 'lock']) !== null;
+        return app(DocumentStore::class)->find('failovers_meta', '_id', 'lock') !== null;
     }
 
     public static function getLastDowntime(): int
     {
-        $doc = self::failoverMetaCollection()->findOne(['_id' => 'last_downtime']);
+        $doc = app(DocumentStore::class)->find('failovers_meta', '_id', 'last_downtime');
 
         return $doc && isset($doc['timestamp']) ? (int) $doc['timestamp'] : 0;
     }
@@ -42,15 +40,13 @@ class SourceHeartbeatProvider extends ServiceProvider
      */
     public static function recordEvent(int $status, int $health): void
     {
-        self::heartbeatCollection()->insertOne([
+        app(DocumentStore::class)->query('failovers')->insert([
             'timestamp' => time(),
             'status' => $status,
             'health' => $health,
         ]);
 
-        self::heartbeatCollection()->deleteMany([
-            'timestamp' => ['$lt' => time() - config('jikan.source_bad_health_range')],
-        ]);
+        app(DocumentStore::class)->expire('failovers', 'timestamp', time() - config('jikan.source_bad_health_range'));
     }
 
     /**
@@ -64,10 +60,7 @@ class SourceHeartbeatProvider extends ServiceProvider
      */
     public static function getRecentEvents(): array
     {
-        $cursor = self::heartbeatCollection()->find(
-            [],
-            ['projection' => ['_id' => 0, 'timestamp' => 1, 'status' => 1, 'health' => 1]]
-        );
+        $cursor = app(DocumentStore::class)->scan('failovers');
 
         $events = [];
         foreach ($cursor as $doc) {
@@ -83,37 +76,29 @@ class SourceHeartbeatProvider extends ServiceProvider
 
     public static function setFailoverLock(int $timestamp): void
     {
-        self::failoverMetaCollection()->updateOne(
-            ['_id' => 'lock'],
-            ['$set' => ['timestamp' => $timestamp]],
-            ['upsert' => true]
-        );
+        app(DocumentStore::class)->upsert('failovers_meta', '_id', ['_id' => 'lock', 'timestamp' => $timestamp]);
     }
 
     public static function clearFailoverLock(): void
     {
-        self::failoverMetaCollection()->deleteOne(['_id' => 'lock']);
+        app(DocumentStore::class)->query('failovers_meta')->where('_id', 'lock')->delete();
     }
 
     public static function getFailoverLockTimestamp(): int
     {
-        $doc = self::failoverMetaCollection()->findOne(['_id' => 'lock']);
+        $doc = app(DocumentStore::class)->find('failovers_meta', '_id', 'lock');
 
         return $doc && isset($doc['timestamp']) ? (int) $doc['timestamp'] : 0;
     }
 
     public static function setLastDowntime(int $timestamp): void
     {
-        self::failoverMetaCollection()->updateOne(
-            ['_id' => 'last_downtime'],
-            ['$set' => ['timestamp' => $timestamp]],
-            ['upsert' => true]
-        );
+        app(DocumentStore::class)->upsert('failovers_meta', '_id', ['_id' => 'last_downtime', 'timestamp' => $timestamp]);
     }
 
     public static function clearEvents(): void
     {
-        self::heartbeatCollection()->deleteMany([]);
+        app(DocumentStore::class)->query('failovers')->delete();
     }
 
     public static function getHeartbeatScore(): float
@@ -171,20 +156,5 @@ class SourceHeartbeatProvider extends ServiceProvider
         }
 
         return 'HEALTHY';
-    }
-
-    private static function heartbeatCollection(): Collection
-    {
-        return self::database()->selectCollection('failovers');
-    }
-
-    private static function failoverMetaCollection(): Collection
-    {
-        return self::database()->selectCollection('failovers_meta');
-    }
-
-    private static function database(): Database
-    {
-        return DB::connection('mongodb')->getDatabase();
     }
 }
