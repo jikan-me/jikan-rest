@@ -49,7 +49,7 @@ final class IndexLeases
                     return $work($pulse);
                 } finally {
                     try {
-                        if (Cache::get($beat)['worker'] === $worker) {
+                        if ((Cache::get($beat)['worker'] ?? null) === $worker) {
                             Cache::forget($beat);
                         }
                     } finally {
