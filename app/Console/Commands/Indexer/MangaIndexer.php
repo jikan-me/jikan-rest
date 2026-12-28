@@ -111,19 +111,19 @@ class MangaIndexer extends Command
             echo 'Indexing/Updating '.($i + 1)."/{$count} {$url} [MAL ID: {$id}] \n";
 
             try {
-                $response = json_decode(file_get_contents($url), true);
+                $response = IndexSource::read($url);
 
                 if (isset($response['error']) && $response['status'] != 404) {
                     echo "[SKIPPED] Failed to fetch {$url} - {$response['error']}\n";
                     $failedIds[] = $id;
-                    Storage::put('indexer/indexer_manga.failed', json_encode($failedIds));
+                    Storage::put('indexer/indexer_manga.failed', json_encode($failedIds, JSON_THROW_ON_ERROR));
                 }
 
                 sleep($delay);
             } catch (\Exception $e) {
                 echo "[SKIPPED] Failed to fetch {$url}\n";
                 $failedIds[] = $id;
-                Storage::put('indexer/indexer_manga.failed', json_encode($failedIds));
+                Storage::put('indexer/indexer_manga.failed', json_encode($failedIds, JSON_THROW_ON_ERROR));
             }
 
             $success[] = $id;
@@ -147,14 +147,11 @@ class MangaIndexer extends Command
     {
         $this->info("Fetching MAL ID Cache https://raw.githubusercontent.com/purarue/mal-id-cache/master/cache/manga_cache.json...\n");
 
-        $ids = json_decode(
-            file_get_contents('https://raw.githubusercontent.com/purarue/mal-id-cache/master/cache/manga_cache.json'),
-            true
-        );
+        $ids = IndexSource::read('https://raw.githubusercontent.com/purarue/mal-id-cache/master/cache/manga_cache.json');
 
         $ids = array_merge($ids['sfw'], $ids['nsfw']);
         sort($ids, SORT_NUMERIC);
-        Storage::put('indexer/manga_mal_id.json', json_encode($ids));
+        Storage::put('indexer/manga_mal_id.json', json_encode($ids, JSON_THROW_ON_ERROR));
 
         return json_decode(Storage::get('indexer/manga_mal_id.json'));
     }

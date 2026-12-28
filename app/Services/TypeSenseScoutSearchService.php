@@ -166,7 +166,10 @@ class TypeSenseScoutSearchService implements ScoutSearchService
      */
     private function adaptToShortQueries(string $query, string $modelTitleAttributeName, array $options): array
     {
-        if (strlen($query) <= 3) {
+        $options['num_typos'] = is_numeric($query) ? 0 : 2;
+        $options['min_len_1typo'] = 4;
+        $options['min_len_2typo'] = 8;
+        if (mb_strlen(trim($query)) <= 3) {
             $options['num_typos'] = 0;
             $options['typo_tokens_threshold'] = 0;
             $options['drop_tokens_threshold'] = 0;

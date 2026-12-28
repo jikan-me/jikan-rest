@@ -58,6 +58,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Prevent PHPStan baseline growth
+        if: github.event_name == 'pull_request'
+        run: script/check-phpstan-baseline ${{ github.event.pull_request.base.sha }}
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -101,6 +106,24 @@ jobs:
 
       - name: Verify Standard Mongo installer
         run: script/test-profiles mongodb
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .benchmark-base
+          persist-credentials: false
+      - name: Calibrate against PR base and compare store reads
+        if: github.event_name == 'pull_request' && hashFiles('.benchmark-base/app/Storage/DocumentStore.php') != ''
+        run: |
+          composer install -d .benchmark-base --no-interaction --no-progress --no-scripts --prefer-dist --ignore-platform-req=php
+          php tools/bench/store.php .benchmark-base > bench-base.json
+          php tools/bench/store.php > bench-head.json
+          python3 tools/bench/compare.py bench-base.json bench-head.json
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: store-${{ matrix.store || 'mongodb' }}
+          path: bench-*.json
 
       - name: Show logs on failure
         if: failure()
@@ -379,6 +402,24 @@ jobs:
       - run: php artisan jikan:doctor --json
       - run: vendor/bin/phpunit --no-coverage
       - run: script/test-profiles ${{ matrix.store }}
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .benchmark-base
+          persist-credentials: false
+      - name: Calibrate against PR base and compare store reads
+        if: github.event_name == 'pull_request' && hashFiles('.benchmark-base/app/Storage/DocumentStore.php') != ''
+        run: |
+          composer install -d .benchmark-base --no-interaction --no-progress --no-scripts --prefer-dist --ignore-platform-req=php
+          php tools/bench/store.php .benchmark-base > bench-base.json
+          php tools/bench/store.php > bench-head.json
+          python3 tools/bench/compare.py bench-base.json bench-head.json
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: store-${{ matrix.store || 'mongodb' }}
+          path: bench-*.json
 
   edge:
     runs-on: ubuntu-latest

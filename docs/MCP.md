@@ -35,6 +35,8 @@ to this adapter.
 | `get_anime_relations` | `mal_id` (integer ≥ 1) | `{data[], truncated}` — one item per relation; each `entry` list is capped at 50, with `entry_total` and `truncated` per relation |
 | `get_seasonal_anime` | `year` (1000-2999), `season` (`winter`/`spring`/`summer`/`fall`), `limit` (1-25, default 10) | `{count, has_next_page, items[]}` — compact anime cards |
 | `compare_anime` | `ids` (2-5 distinct integers ≥ 1), optional `fields` (1-20 compact-card field names) | `{count, items[]}` — one card per id, in the requested order |
+| `search_people` | `query` (1–100 chars), optional `limit` (1–25) | Compact people cards |
+| `discover_catalog` | `feed` from schema, optional `limit` (1–25) | First page of rankings, seasons, recommendations or genres |
 
 - Cards keep a bounded field set per media type:
   - anime: `mal_id`, `url`, `images`, titles, `type`, `episodes`, `status`,
@@ -121,7 +123,7 @@ vendor/bin/phpunit --no-coverage --filter='Mcp'
 ```
 
 The integration tests cover `401` without a token / with a wrong token / with no
-configured key, a full `initialize` + `tools/list` handshake (all seven tools),
+configured key, a full `initialize` + `tools/list` handshake (all nine tools),
 a happy path for every tool, bound violations (bad `limit`, too few
 `compare_anime` ids, relations entry cap) and unknown ids returning tool
 errors.

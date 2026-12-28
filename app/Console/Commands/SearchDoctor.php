@@ -81,7 +81,7 @@ class SearchDoctor extends Command
         }
 
         if ($this->option('json')) {
-            $this->line(json_encode($rows, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            $this->line(json_encode($rows, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
         } else {
             $this->table(
                 ['Model', 'Collection', 'mal_id_text', 'Stored', 'Indexed', 'Issue'],

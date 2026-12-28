@@ -437,6 +437,8 @@ class Anime extends JikanApiSearchableModel
      */
     public function toSearchableArray(): array
     {
+        $aliases = $this->searchAliases();
+
         return [
             'id' => (string) $this->mal_id,
             'mal_id' => (int) $this->mal_id,
@@ -451,16 +453,8 @@ class Anime extends JikanApiSearchableModel
             'title_english_transformed' => $this->simplifyStringForSearch($this->title_english),
             'title_japanese' => $this->title_japanese,
             'title_japanese_transformed' => $this->simplifyStringForSearch($this->title_japanese),
-            'title_synonyms' => collect($this->titles ?? [])
-                ->filter(fn ($v, $k) => !in_array($v['type'], ['Default', 'English', 'Japanese']))
-                ->pluck('title')
-                ->values()
-                ->all(),
-            'title_synonyms_transformed' => collect($this->titles ?? [])
-                ->filter(fn ($v, $k) => !in_array($v['type'], ['Default', 'English', 'Japanese']))
-                ->map(fn ($v) => $this->simplifyStringForSearch($v['title']))
-                ->values()
-                ->all(),
+            'title_synonyms' => $aliases,
+            'title_synonyms_transformed' => array_map($this->simplifyStringForSearch(...), $aliases),
             'type' => $this->type,
             'source' => $this->source,
             'episodes' => $this->episodes,
@@ -603,7 +597,7 @@ class Anime extends JikanApiSearchableModel
 
     public function getTypeSenseQueryByWeights(): ?string
     {
-        return '2,2,1,1,3,3,1,1,10';
+        return '5,3,5,3,5,3,2,1,10';
     }
 
     /**

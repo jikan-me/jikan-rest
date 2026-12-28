@@ -1,0 +1,58 @@
+name: Storage soak
+on:
+  schedule:
+    - cron: '23 3 * * 1'
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - '.github/workflows/soak.yml'
+      - 'tools/bench/soak.php'
+      - 'script/soak'
+      - 'app/Storage/**'
+permissions:
+  contents: read
+jobs:
+  soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        store: [mongodb, pgsql, sqlite]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: fixture
+          POSTGRES_DB: jikan_tests_soak
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+      mongo:
+        image: mongo:8.0
+        ports: ['27017:27017']
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:Y2kY4Q0VwrVnlA+iihSWX9ZUlpHew19c9XMzCVMUn4A=
+      DB_CONNECTION: ${{ matrix.store }}
+      DB_HOST: 127.0.0.1
+      DB_DATABASE: jikan_tests_soak
+      DB_USERNAME: ''
+      PG_PASSWORD: fixture
+      PG_DATABASE: jikan_tests_soak
+      SQLITE_PATH: /tmp/jikan_tests_soak.sqlite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql,pdo_sqlite,mongodb-stable,redis,intl,mbstring,brotli,swoole,pcntl,posix
+          coverage: none
+      - run: composer install --no-interaction --no-scripts --prefer-dist --ignore-platform-req=php
+      - if: matrix.store != 'mongodb'
+        run: php artisan jikan:prepare-store
+      - run: script/soak ${{ github.event_name == 'pull_request' && '60' || '900' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-${{ matrix.store }}
+          path: soak-results/

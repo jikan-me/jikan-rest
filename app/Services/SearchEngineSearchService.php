@@ -16,7 +16,8 @@ final class SearchEngineSearchService extends SearchServiceBase
         parent::__construct($repository);
     }
 
-    public function search(string $searchTerms, ?string $orderByFields = null, bool $sortDirectionDescending = false): Builder|\Illuminate\Database\Eloquent\Builder
+    /** @return Builder<JikanApiModel> */
+    public function search(string $searchTerms, ?string $orderByFields = null, bool $sortDirectionDescending = false): Builder
     {
         $builder = $this->scoutSearchService->search($searchTerms, $orderByFields, $sortDirectionDescending);
         $engine = config('scout.driver');

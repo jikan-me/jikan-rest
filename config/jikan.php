@@ -17,6 +17,7 @@ return [
     // Defaults mirror .env.dist.
     // ------------------------------------------------------------------------
     'source_timeout' => (int) env('SOURCE_TIMEOUT', 10),
+    'entity_swr' => (int) env('ENTITY_SWR_SECONDS', 0),
     'queue_delay_per_job' => (int) env('QUEUE_DELAY_PER_JOB', 5),
     'github_reporting' => (bool) env('GITHUB_REPORTING', true),
     // Opt-in error reporting. Sentry is only registered when REPORTING is true

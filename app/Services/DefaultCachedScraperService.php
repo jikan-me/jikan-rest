@@ -102,13 +102,40 @@ final class DefaultCachedScraperService implements CachedScraperService
                 return $results->asFallback($this->breaker()->retryAfter());
             }
 
-            if ($this->needsRefresh($results)) {
-                $response = $this->repository->scrape($id);
+            $forced = Cache::has($this->missKey($id).':dirty');
+            $modified = $results->lastModified();
+            $expiry = $results->expiry();
+            $window = max(0, (int) config('jikan.entity_swr'));
+            if ($window && $modified !== null && ($results['airing'] ?? $results['publishing'] ?? false)) {
+                $expiry = $modified + intdiv($expiry - $modified, 2);
+            }
+            $now = Carbon::now()->unix();
+            if ($this->needsRefresh($results) || $forced || $now > $expiry) {
+                if (!$forced && $modified !== null && $now <= $expiry + $window && $window > 0) {
+                    $lock = Cache::lock($this->missKey($id).':refresh', max(60, 3 * (int) config('jikan.source_timeout')));
+                    if ($lock->get()) {
+                        \Illuminate\Support\defer(function () use ($id, $cacheKey, $results, $lock) {
+                            try {
+                                if (!$this->breaker()->isOpen()) {
+                                    $this->refreshEntity($id, $cacheKey, $results);
+                                }
+                            } catch (JikanBadResponseException $e) {
+                                if (in_array($e->getCode(), [429, 500, 502, 503, 504], true)) {
+                                    $this->breaker()->recordFailure();
+                                }
+                                report($e);
+                            } finally {
+                                $lock->release();
+                            }
+                        });
+                    }
 
-                $this->breaker()->recordSuccess();
-                $this->raiseNotFoundIfErrors($response);
-
-                $results = $this->updateCacheById($id, $cacheKey, $results, $response);
+                    return $results->asFallback();
+                }
+                $results = $this->refreshEntity($id, $cacheKey, $results);
+                if ($forced) {
+                    Cache::forget($this->missKey($id).':dirty');
+                }
             }
 
             $this->raiseNotFoundIfEmpty($results);
@@ -132,6 +159,21 @@ final class DefaultCachedScraperService implements CachedScraperService
             }
             throw $e;
         }
+    }
+
+    public function invalidateEntity(int $id): void
+    {
+        Cache::forget($this->missKey($id));
+        Cache::put($this->missKey($id).':dirty', true, 86400);
+    }
+
+    private function refreshEntity(int $id, string $cacheKey, CachedData $results): CachedData
+    {
+        $response = $this->repository->scrape($id);
+        $this->raiseNotFoundIfErrors($response);
+        $this->breaker()->recordSuccess();
+
+        return $this->updateCacheById($id, $cacheKey, $results, $response);
     }
 
     private const MISS_NOT_FOUND = 1;
@@ -159,7 +201,7 @@ final class DefaultCachedScraperService implements CachedScraperService
 
     private function missKey(int $id): string
     {
-        return 'scrape:miss:'.$id;
+        return 'scrape:miss:'.$this->repository->tableName().':'.$id;
     }
 
     private function rememberMiss(int $id, int $kind): void
@@ -273,7 +315,7 @@ final class DefaultCachedScraperService implements CachedScraperService
 
         if ($results->isEmpty()) {
             $this->repository->insert($response);
-        } elseif ($results->isExpired()) {
+        } else {
             $this->repository->queryByMalId($id)->update($response);
         }
 

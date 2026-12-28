@@ -1,0 +1,10 @@
+<?php
+
+namespace Laravel\Scout;
+
+/**
+ * Registered by ScoutBuilderMixin.
+ * @template TModel of \Illuminate\Database\Eloquent\Model
+ * @method \Illuminate\Pagination\LengthAwarePaginator<int, mixed> jikanPaginate(?int $perPage = null, string $pageName = 'page', ?int $page = null)
+ */
+class Builder {}

@@ -115,19 +115,19 @@ class ProducersIndexer extends Command
             echo 'Indexing/Updating '.($i + 1)."/{$count} {$url} [MAL ID: {$id}] \n";
 
             try {
-                $response = json_decode(file_get_contents($url), true);
+                $response = IndexSource::read($url);
 
                 if (isset($response['error']) && $response['status'] != 404) {
                     echo "[SKIPPED] Failed to fetch {$url} - {$response['error']}\n";
                     $failedIds[] = $id;
-                    Storage::put('indexer/indexer_producers.failed', json_encode($failedIds));
+                    Storage::put('indexer/indexer_producers.failed', json_encode($failedIds, JSON_THROW_ON_ERROR));
                 }
 
                 sleep($delay);
             } catch (\Exception $e) {
                 echo "[SKIPPED] Failed to fetch {$url}\n";
                 $failedIds[] = $id;
-                Storage::put('indexer/indexer_producers.failed', json_encode($failedIds));
+                Storage::put('indexer/indexer_producers.failed', json_encode($failedIds, JSON_THROW_ON_ERROR));
             }
 
             $success[] = $id;
@@ -164,7 +164,7 @@ class ProducersIndexer extends Command
             $this->ids[] = $producer['mal_id'];
         }
 
-        Storage::put('indexer/producers_mal_id.json', json_encode($this->ids));
+        Storage::put('indexer/producers_mal_id.json', json_encode($this->ids, JSON_THROW_ON_ERROR));
 
         return json_decode(Storage::get('indexer/producers_mal_id.json'));
     }

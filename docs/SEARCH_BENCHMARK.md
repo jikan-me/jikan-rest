@@ -94,3 +94,33 @@ numeric-title collision, no-hit.
 Known failure: the very short query `cow` ranks the expected title at position
 8. It is reported but not a gate failure because it is not an exact case; the
 relevance thresholds still pass.
+
+## Storage regression gate
+
+On PRs with DocumentStore in the base, MongoDB, PostgreSQL and SQLite jobs
+run the same point-read workload against both revisions. Each uses an isolated
+random family in a testing database. One warm-up precedes five 400-read
+samples. Compare median p95 latency (+60%), throughput (−35%) and PHP peak
+allocated memory (+30%). A metric with base variation above 20% is reported
+without blocking. Download store-* artifacts for raw samples. To reproduce,
+run APP_ENV=testing php tools/bench/store.php [checkout] for each checkout
+with installed dependencies and prepared throwaway databases. Save the JSON
+and run python3 tools/bench/compare.py base.json head.json.
+
+## Sustained storage load
+
+On Linux, prepare a disposable database with APP_ENV=testing and a database
+name (or SQLite filename) beginning with jikan_tests. For SQL first run
+`php artisan jikan:prepare-store`. Run `script/soak 900` for 15 minutes.
+Four separate PHP workers each use a random document family, mix point
+reads with upserts, check returned values and remove their fixture rows.
+Each process temporarily lowers its own descriptor limit to 32, opens database
+sockets (SQLite file handles on Edge) to exhaustion, releases them and checks
+recovery with a fresh connection and real writes. This exercises client limits,
+not server-wide pool exhaustion. Each JSONL file records elapsed time, completed
+iterations, resident memory, PHP allocations and descriptor count. After
+warm-up a rise above 32 MiB or eight handles fails the job.
+
+Storage soak runs for 60 seconds on relevant PRs. Scheduled runs start Mondays
+at 03:23 UTC once the workflow is on the default branch. Manual and scheduled
+runs last 15 minutes. Inspect the soak-* artifacts before adjusting thresholds.

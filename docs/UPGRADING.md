@@ -194,3 +194,22 @@ on the Lumen release ("before") and what it is now.
 - **Operational setup.** Dependencies are resolved against PHP 8.4 and `ext-mongodb` ≥ 2.5.
   A fresh clone needs `composer install`, which relies on the tracked
   `bootstrap/cache/.gitignore` placeholder.
+
+### Catalogue search relevance
+
+Reimport anime and manga into Scout to include legacy title_synonyms alongside
+translated titles. Typesense now weights original, English and Japanese names
+equally above aliases. Numeric and very short queries disable typo matching.
+Other tokens allow one edit from four characters and two from eight.
+Meilisearch uses the same aliases with its own typo rules. Native database
+full-text search remains backend-specific.
+
+### Entity refresh
+
+Set ENTITY_SWR_SECONDS to a positive grace period (e.g. 300) for ID lookups.
+Airing and publishing records refresh halfway through their normal TTL.
+During grace, Laravel runs a deferred refresh after sending the stale result.
+Use a shared atomic lock cache for deduplication across workers. Beyond grace
+or on cold misses reads remain synchronous. Zero disables this policy.
+DefaultCachedScraperService::invalidateEntity(id) clears that table's cached
+miss and forces a synchronous refresh on the next read within 24 hours.
