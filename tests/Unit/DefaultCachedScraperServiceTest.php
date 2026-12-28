@@ -125,7 +125,7 @@ final class DefaultCachedScraperServiceTest extends TestCase
         $result = $target->findList($testRequestHash, fn () => []);
 
         $this->assertEquals([
-            'modifiedAt' => new UTCDateTime($now->getTimestampMs()),
+            'modifiedAt' => config('database.default') === 'mongodb' ? new UTCDateTime($now->getTimestampMs()) : $now->copy()->utc()->toISOString(),
             'results' => [
                 ['dummy' => 'dummy1'],
                 ['dummy' => 'dummy2'],
@@ -151,8 +151,8 @@ final class DefaultCachedScraperServiceTest extends TestCase
         // this should be an array of arrays as builder->get() returns multiple items
         $cacheData = collect([[
             'request_hash' => $testRequestHash,
-            'modifiedAt' => new UTCDateTime($now->getTimestampMs()),
-            'createdAt' => new UTCDateTime($now->getTimestampMs()),
+            'modifiedAt' => config('database.default') === 'mongodb' ? new UTCDateTime($now->getTimestampMs()) : $now->copy()->utc()->toISOString(),
+            'createdAt' => config('database.default') === 'mongodb' ? new UTCDateTime($now->getTimestampMs()) : $now->copy()->utc()->toISOString(),
             'results' => [
                 ['dummy' => 'dummy1'],
                 ['dummy' => 'dummy2'],
