@@ -17,6 +17,7 @@ return [
     // Defaults mirror .env.dist.
     // ------------------------------------------------------------------------
     'source_timeout' => (int) env('SOURCE_TIMEOUT', 10),
+    'index_workers' => (int) env('INDEX_WORKERS', 4),
     'index_retries' => (int) env('INDEX_RETRIES', 2),
     'cdn_ttl' => (int) env('CDN_TTL', 0),
     'entity_swr' => (int) env('ENTITY_SWR_SECONDS', 0),

@@ -15,6 +15,18 @@ final class IndexerHttp
 
     public function get(string $url, int $seconds): Response
     {
+        return app(IndexLeases::class)->run($url, $seconds, fn (\Closure $pulse) => $this->send($url, $seconds, $pulse));
+    }
+
+    /** @param \Closure():bool $prepare */
+    public function refresh(string $url, \Closure $prepare): ?Response
+    {
+        return app(IndexLeases::class)->run($url, 30, fn (\Closure $pulse) => $prepare() ? $this->send($url, 30, $pulse) : null);
+    }
+
+    /** @param \Closure():void $pulse */
+    private function send(string $url, int $seconds, \Closure $pulse): Response
+    {
         $origin = 'indexer:'.hash('sha256', (string) parse_url($url, PHP_URL_HOST).':'.parse_url($url, PHP_URL_PORT));
         $budget = min(3, max(0, (int) config('jikan.index_retries')));
         $end = hrtime(true) + max(1, $seconds) * 1000000000;
@@ -35,7 +47,7 @@ final class IndexerHttp
                 throw new ConnectionException('Request deadline exceeded');
             }
             try {
-                $response = Http::withoutRedirecting()->connectTimeout(min(5, $remaining))->timeout($remaining)->get($url);
+                $response = Http::withoutRedirecting()->withOptions(['progress' => $pulse])->connectTimeout(min(5, $remaining))->timeout($remaining)->get($url);
             } catch (ConnectionException $e) {
                 $this->health->recordFailure($origin);
                 if ($attempt >= $budget) {

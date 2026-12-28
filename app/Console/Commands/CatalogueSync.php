@@ -93,13 +93,24 @@ final class CatalogueSync extends Command
                 sleep(1);
             }
             $attempted++;
-            $miss = "scrape:miss:$family:$id";
-            Cache::forget($miss);
-            Cache::put($miss.':dirty', true, 90);
             $ok = false;
             $pause = false;
             try {
-                $response = $http->get(rtrim(config('app.url'), '/')."/v4/$family/$id", 30);
+                $response = $http->refresh(rtrim(config('app.url'), '/')."/v4/$family/$id", static function () use ($store, $family, $id, $cutoff): bool {
+                    if (self::stamp($store->find($family, 'mal_id', $id) ?? []) >= $cutoff) {
+                        return false;
+                    }
+                    $miss = "scrape:miss:$family:$id";
+                    Cache::forget($miss);
+                    Cache::put($miss.':dirty', true, 90);
+
+                    return true;
+                });
+                if ($response === null) {
+                    $attempted--;
+
+                    continue;
+                }
                 $pause = $response->status() === 429;
                 $ok = $response->ok() && (int) $response->json('data.mal_id') === $id && self::stamp($store->find($family, 'mal_id', $id) ?? []) >= $cutoff;
             } catch (ConnectionException) {
