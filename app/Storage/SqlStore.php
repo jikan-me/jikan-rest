@@ -74,10 +74,10 @@ final class SqlStore implements DocumentStore
     public static function normalize(mixed $item): mixed
     {
         if ($item instanceof UTCDateTime) {
-            return $item->toDateTime()->format('Y-m-d\TH:i:s.vP');
+            return $item->toDateTime()->format('Y-m-d\TH:i:s.u\Z');
         }
         if ($item instanceof \DateTimeInterface) {
-            return $item->format('Y-m-d\TH:i:s.vP');
+            return \DateTimeImmutable::createFromInterface($item)->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z');
         }
         if ($item instanceof ObjectId) {
             return (string) $item;

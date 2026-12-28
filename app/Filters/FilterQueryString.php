@@ -69,7 +69,7 @@ trait FilterQueryString
     {
         $filter = function ($key) {
 
-            $filters = $this->filters ?: [];
+            $filters = [...$this->filters, 'ids'];
 
             // if model class sets the "unguardFilters" variable to true, then we skip the filter validation
             return !($this->unguardFilters != true) || in_array($key, $filters);
