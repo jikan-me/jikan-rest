@@ -48,6 +48,9 @@ final class SearchRankingTest extends TestCase
     {
         $this->seedAnime();
 
+        foreach (['Ataque a los Titanes', '進撃の巨人', 'Atack on Titan'] as $query) {
+            $this->getJson('/v4/anime?q='.rawurlencode($query))->assertOk()->assertJsonPath('data.0.mal_id', 16498);
+        }
         $this->getJson('/v4/anime?q=FMA%20Brotherhood')
             ->assertStatus(200)
             ->assertJsonFragment(['mal_id' => 5114]);
@@ -81,6 +84,7 @@ final class SearchRankingTest extends TestCase
                 'title' => $title,
                 'title_english' => $english,
                 'title_japanese' => $japanese,
+                'title_synonyms' => $id === 16498 ? ['Ataque a los Titanes'] : [],
                 'titles' => [
                     ['type' => 'Default', 'title' => $title],
                     ...array_map(fn (string $synonym) => ['type' => 'Synonym', 'title' => $synonym], $synonyms),

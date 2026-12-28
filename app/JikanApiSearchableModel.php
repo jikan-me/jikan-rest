@@ -169,4 +169,24 @@ abstract class JikanApiSearchableModel extends JikanApiModel
     {
         return 'title';
     }
+
+    /** @return list<string> */
+    protected function searchAliases(): array
+    {
+        $aliases = [];
+        foreach ((array) $this->getAttribute('titles') as $row) {
+            if (is_array($row) && !in_array($row['type'] ?? null, ['Default', 'English', 'Japanese'], true)) {
+                $aliases[] = $row['title'] ?? null;
+            }
+        }
+        $aliases = array_merge($aliases, (array) $this->getAttribute('title_synonyms'));
+        $names = [];
+        foreach ($aliases as $value) {
+            if (is_string($value) && trim($value) !== '') {
+                $names[mb_strtolower(trim($value))] ??= trim($value);
+            }
+        }
+
+        return array_values($names);
+    }
 }

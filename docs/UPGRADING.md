@@ -194,3 +194,12 @@ on the Lumen release ("before") and what it is now.
 - **Operational setup.** Dependencies are resolved against PHP 8.4 and `ext-mongodb` ≥ 2.5.
   A fresh clone needs `composer install`, which relies on the tracked
   `bootstrap/cache/.gitignore` placeholder.
+
+### Catalogue search relevance
+
+Reimport anime and manga into Scout to include legacy title_synonyms alongside
+translated titles. Typesense now weights original, English and Japanese names
+equally above aliases. Numeric and very short queries disable typo matching.
+Other tokens allow one edit from four characters and two from eight.
+Meilisearch uses the same aliases with its own typo rules. Native database
+full-text search remains backend-specific.
