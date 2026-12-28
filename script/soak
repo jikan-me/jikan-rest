@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p soak-results
+pids=()
+for worker in 1 2 3 4; do
+  php tools/bench/soak.php "${1:-30}" >"soak-results/worker-$worker.jsonl" &
+  pids+=("$!")
+done
+rc=0
+for pid in "${pids[@]}"; do
+  wait "$pid" || rc=1
+done
+tail -n 1 soak-results/*.jsonl
+exit "$rc"

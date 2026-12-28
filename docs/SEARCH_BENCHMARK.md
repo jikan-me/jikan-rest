@@ -106,3 +106,21 @@ without blocking. Download store-* artifacts for raw samples. To reproduce,
 run APP_ENV=testing php tools/bench/store.php [checkout] for each checkout
 with installed dependencies and prepared throwaway databases. Save the JSON
 and run python3 tools/bench/compare.py base.json head.json.
+
+## Sustained storage load
+
+On Linux, prepare a disposable database with APP_ENV=testing and a database
+name (or SQLite filename) beginning with jikan_tests. For SQL first run
+`php artisan jikan:prepare-store`. Run `script/soak 900` for 15 minutes.
+Four separate PHP workers each use a random document family, mix point
+reads with upserts, check returned values and remove their fixture rows.
+Each process temporarily lowers its own descriptor limit to 32, opens database
+sockets (SQLite file handles on Edge) to exhaustion, releases them and checks
+recovery with a fresh connection and real writes. This exercises client limits,
+not server-wide pool exhaustion. Each JSONL file records elapsed time, completed
+iterations, resident memory, PHP allocations and descriptor count. After
+warm-up a rise above 32 MiB or eight handles fails the job.
+
+Storage soak runs for 60 seconds on relevant PRs. Scheduled runs start Mondays
+at 03:23 UTC once the workflow is on the default branch. Manual and scheduled
+runs last 15 minutes. Inspect the soak-* artifacts before adjusting thresholds.
