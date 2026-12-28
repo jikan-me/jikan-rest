@@ -362,3 +362,14 @@ composer endpoints:check                 # exit 1 if they are stale
 ```
 
 `--check` verifies instead of writing; `--diff` is `--check` plus a printed diff.
+
+### Retrying sharded imports
+
+Each worker retains its own `.shardN.failed` list alongside its checkpoint.
+After all workers finish, run `php artisan indexer:harvest --merge` to union
+harvest outputs. Use `indexer:harvest --kind=anime --failed` or
+`indexer:items people --failed` without shard options to retry the union of
+legacy and sharded failures. Supplying the original shard options retries
+only that worker's file. Run one writer per shard and stop shard workers
+before an unsharded retry. Unattempted and unsuccessful IDs remain on disk.
+A retry does not change the full import checkpoint.
