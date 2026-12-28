@@ -129,6 +129,7 @@ return [
     |
     */
 
+    'meilisearch' => ['host' => env('MEILISEARCH_HOST', 'http://127.0.0.1:7700'), 'key' => env('MEILISEARCH_KEY')],
     'typesense' => [
         // Laravel Scout's native Typesense engine (Laravel 13).
         // `client-settings` is passed straight to Typesense\Client.

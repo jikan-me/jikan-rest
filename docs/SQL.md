@@ -32,3 +32,17 @@ Build with docker build --target edge -t jikan-edge . and mount a persistent
 volume at /data. The default worker can scrape uncached IDs. No separate
 database or search daemon is needed. Use Standard for multiple writers or
 external search. Edge omits Composer, Git and the scheduler from its runtime.
+
+## External search
+
+On Standard set SCOUT_DRIVER=meilisearch, MEILISEARCH_HOST and MEILISEARCH_KEY.
+Use an authenticated server on a private network. Run php artisan search:meili-settings
+then php artisan scout:import 'App\Anime' and repeat for the other searchable
+models. Wait for indexing tasks to complete. Rebuild after switching engines.
+
+The shared filter plan uses AND across groups and OR inside each group.
+It maps typed values into each engine's syntax and leaves indexing, pagination
+and hydration to Scout. Keeping this small translator avoids adding a second
+index lifecycle alongside Scout. Engine-specific ranking and tokenization
+remain different. Both live engine tests exercise genre intersection, exclusion
+and numeric filtering with the same fixtures.

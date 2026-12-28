@@ -218,7 +218,15 @@ jobs:
           docker logs jikan-typesense
           exit 1
       - name: Ranking gate
-        run: vendor/bin/phpunit --no-coverage --testsuite=integration --fail-on-skipped --filter='SearchRankingTest|TypesenseSearchEndpointTest'
+        run: vendor/bin/phpunit --no-coverage --testsuite=integration --fail-on-skipped --filter='SearchRankingTest|TypesenseSearchEndpointTest|EngineParityTest'
+      - name: Verify Meilisearch filters
+        env:
+          SCOUT_DRIVER: meilisearch
+        run: |
+          docker run -d -p 127.0.0.1:7700:7700 -e MEILI_NO_ANALYTICS=true getmeili/meilisearch:v1.15
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:7700/health
+          php artisan search:meili-settings
+          vendor/bin/phpunit --no-coverage --fail-on-skipped --filter EngineParityTest
 
   artifact-freshness:
     name: Agent artifacts — spec, manifest, catalog
