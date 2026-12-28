@@ -445,6 +445,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - run: docker build --target edge -t jikan-edge .
       - name: Boot a clean edge volume
         run: |
@@ -452,3 +454,18 @@ jobs:
           curl --retry 20 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:8000/up
           docker exec edge php artisan jikan:doctor --json
           script/http-smoke
+      - name: Rehearse candidate and rollback with the PR base
+        if: github.event_name == 'pull_request'
+        run: |
+          if git show HEAD^1:Dockerfile | grep -qi ' AS edge$'; then
+            mkdir "$RUNNER_TEMP/previous"
+            git archive HEAD^1 | tar -x -C "$RUNNER_TEMP/previous"
+            docker build --target edge -t jikan-previous "$RUNNER_TEMP/previous"
+            script/rehearse-edge jikan-previous jikan-edge
+          else
+            echo 'Base predates the Edge target'
+          fi
+      - uses: ./.github/actions/image-audit
+        with:
+          image: jikan-edge:latest
+          platform: edge-amd64

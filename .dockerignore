@@ -31,4 +31,8 @@ typesense_api_key.txt
 .env
 docker-compose.yml
 .env.backup.*
+soak-results/
+monitoring/
+storage/app/search-generations/
+storage/app/private/repair/
 database/*.sqlite*

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Use only on a local CI runner. The volume and both images are disposable.
+set -euo pipefail
+previous=${1:?previous image}
+candidate=${2:?candidate image}
+volume=$(docker volume create)
+name=jikan-rehearsal-$$
+cleanup() {
+  docker rm -f "$name" >/dev/null 2>&1 || true
+  docker volume rm "$volume" >/dev/null
+}
+trap cleanup EXIT
+for stage in previous candidate rollback; do
+  image="$previous"
+  if [[ "$stage" == candidate ]]; then image="$candidate"; fi
+  echo "Testing $stage"
+  docker run -d --name "$name" --mount "type=volume,src=$volume,dst=/data" -p 127.0.0.1:18291:8080 "$image"
+  curl --retry 25 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:18291/up
+  docker exec "$name" php artisan jikan:doctor --json
+  docker exec -i "$name" env REHEARSAL_STAGE="$stage" php <<'PHP'
+<?php
+$db = new PDO('sqlite:'.getenv('SQLITE_PATH'));
+if (getenv("REHEARSAL_STAGE") === 'previous') {
+    $db->exec('CREATE TABLE rehearsal(id INTEGER PRIMARY KEY)');
+    $db->exec('INSERT INTO rehearsal VALUES (1)');
+} elseif (getenv("REHEARSAL_STAGE") === 'candidate') {
+    $db->exec('INSERT INTO rehearsal VALUES (2)');
+}
+if ((int) $db->query('SELECT SUM(id) FROM rehearsal')->fetchColumn() !== (getenv("REHEARSAL_STAGE") === 'previous' ? 1 : 3)
+    || $db->query('PRAGMA integrity_check')->fetchColumn() !== 'ok') {
+    throw new RuntimeException('Data was lost across deployment stages');
+}
+PHP
+  script/http-smoke --port 18291
+  docker stop -t 10 "$name"
+  docker rm "$name"
+done
