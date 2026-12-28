@@ -22,7 +22,9 @@ if ($argv[2] === 'seed') {
     exit;
 }
 $row = $store->find($family, 'mal_id', 19);
-if (!$row || array_intersect_key($row, $fixture) !== $fixture) {
-    throw new RuntimeException('Upgrade changed stored data');
+foreach ($fixture as $key => $value) {
+    if (($row[$key] ?? null) !== $value) {
+        throw new RuntimeException('Upgrade changed stored data');
+    }
 }
 $store->expire($family, 'timestamp', 2);
