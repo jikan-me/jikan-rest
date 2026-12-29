@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'recover_incremental' => env('INDEX_RECOVER_INCREMENTAL', false),
     'db_host' => env('DB_HOST', 'localhost'),
     'db_port' => env('DB_PORT', 27017),
     'update_channel' => env('JIKAN_UPDATE_CHANNEL', 'stable'),

@@ -18,7 +18,10 @@ parser.add_argument("database", help="source for backup or new destination for r
 parser.add_argument("path", type=Path, help="backup directory or existing archive")
 parser.add_argument("--keep", type=int, default=0, help="rotate this source only, zero keeps all")
 parser.add_argument("--container", help="execute native database tools in this container")
+parser.add_argument("--mongo-port", type=int, help="port of a local MongoDB instance")
 a = parser.parse_args()
+if a.mongo_port is not None and (a.store != "mongodb" or a.container or not 1 <= a.mongo_port <= 65535):
+    parser.error("--mongo-port requires local MongoDB and a valid port")
 os.umask(0o077)
 if a.keep < 0 or (a.keep and a.action != "backup"):
     parser.error("--keep requires backup and a positive count")
@@ -29,6 +32,8 @@ if a.store != "sqlite" and not re.fullmatch("[a-zA-Z_][a-zA-Z_0-9]{0,61}", db):
 
 def run(*args, **options):
     prefix = ["docker", "exec", "-i", "-e", "PGUSER", a.container] if a.container else []
+    if a.mongo_port:
+        args = (args[0], "--port", str(a.mongo_port), *args[1:])
     return subprocess.run(prefix + list(args), check=True, **options)
 
 
@@ -61,6 +66,8 @@ def backup():
     directory = a.path.resolve()
     directory.mkdir(parents=True, exist_ok=True)
     source = str(Path(db).resolve()) if a.store == "sqlite" else db
+    if a.store == "mongodb" and a.mongo_port and a.mongo_port != 27017:
+        source = f"{a.mongo_port}:{db}"
     key = hashlib.sha256(source.encode()).hexdigest()[:20]
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S%f")
     name = f"jikan-{key}-{stamp}-{uuid.uuid4().hex}.{a.store}"
@@ -119,7 +126,7 @@ def restore():
             raise SystemExit("Invalid source")
         with a.path.open("rb") as stream:
             run("mongorestore", "--archive", "--gzip", "--stopOnError",
-                "--nsFrom="+source+".*", "--nsTo="+db+".*", stdin=stream)
+                "--nsInclude="+source+".*", "--nsFrom="+source+".*", "--nsTo="+db+".*", stdin=stream)
         run("mongosh", "--quiet", db, "--eval",
             "if (!db.getCollectionNames().length) quit(2)", stdout=subprocess.DEVNULL)
 

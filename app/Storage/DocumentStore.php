@@ -26,5 +26,5 @@ interface DocumentStore
     public function expire(string $family, string $field, int $before): void;
 
     /** @return iterable<array<string,mixed>> */
-    public function scan(string $family): iterable;
+    public function scan(string $family, bool $freshnessOnly = false): iterable;
 }

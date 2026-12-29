@@ -63,15 +63,14 @@ class IncrementalIndexer extends Command
         return array_values(array_unique(array_merge($this->ids($data['sfw'] ?? null), $this->ids($data['nsfw'] ?? null))));
     }
 
-    private function save(string $file, string $data): void
+    private function isCancelled(): bool
     {
-        if (!Storage::put($file.'.writing', $data) || !Storage::move($file.'.writing', $file)) {
-            throw new RuntimeException('Unable to checkpoint indexer state.');
-        }
+        return $this->cancelled;
     }
 
     private function runMedia(string $media): void
     {
+        $guard = new Checkpoint("incremental-$media");
         $base = "indexer/incremental/$media";
         $failed = $base.'_failed.json';
         $cursor = $base.'_resume.save';
@@ -84,7 +83,8 @@ class IncrementalIndexer extends Command
             $ids = array_keys($errors);
         } else {
             $old = Storage::exists($base.'.json') ? $this->snapshot((string) Storage::get($base.'.json')) : [];
-            if ($this->option('resume')) {
+            $resume = $this->option('resume') || Storage::exists($pending);
+            if ($resume) {
                 if (!Storage::exists($pending)) {
                     $this->warn("No pending snapshot for $media.");
 
@@ -96,9 +96,9 @@ class IncrementalIndexer extends Command
                 $raw = Http::timeout(30)->get("https://raw.githubusercontent.com/purarue/mal-id-cache/master/cache/{$media}_cache.json")->throw()->body();
             }
             $ids = array_values(array_diff($this->snapshot($raw), $old));
-            if (!$this->option('resume')) {
-                $this->save($cursor, '0');
-                $this->save($pending, $raw);
+            if (!$resume) {
+                Checkpoint::write($cursor, '0');
+                Checkpoint::write($pending, $raw);
             }
         }
         $count = count($ids);
@@ -125,16 +125,16 @@ class IncrementalIndexer extends Command
                     $errors[$id] = true;
                     $this->warn("Failed to index $media $id");
                 }
-                $this->save($failed, json_encode(array_keys($errors), JSON_THROW_ON_ERROR));
+                Checkpoint::write($failed, json_encode(array_keys($errors), JSON_THROW_ON_ERROR));
             }
             if (!$retry) {
-                $this->save($cursor, (string) ($i + 1));
+                Checkpoint::write($cursor, (string) ($i + 1));
             }
-            if ($i + 1 < $count && !$this->cancelled) {
+            if ($i + 1 < $count && !$this->isCancelled()) {
                 sleep((int) $this->option('delay'));
             }
         }
-        if (!$retry && !$this->cancelled) {
+        if (!$retry && !$this->isCancelled()) {
             if (!Storage::move($pending, $base.'.json')) {
                 throw new RuntimeException('Unable to commit snapshot.');
             }

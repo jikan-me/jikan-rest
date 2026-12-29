@@ -56,6 +56,7 @@ class AnimeIndexer extends Command
      */
     public function handle()
     {
+        $guard = new Checkpoint('items-anime');
 
         $failed = $this->option('failed');
         $resume = $this->option('resume');
@@ -95,7 +96,7 @@ class AnimeIndexer extends Command
         }
 
         // initialize and index
-        Storage::put('indexer/indexer_anime.save', 0);
+        Checkpoint::write('indexer/indexer_anime.save', '0');
 
         echo "Loading MAL IDs\n";
         $count = count($this->ids);
@@ -116,18 +117,18 @@ class AnimeIndexer extends Command
                 if (isset($response['error']) && $response['status'] != 404) {
                     echo "[SKIPPED] Failed to fetch {$url} - {$response['error']}\n";
                     $failedIds[] = $id;
-                    Storage::put('indexer/indexer_anime.failed', json_encode($failedIds, JSON_THROW_ON_ERROR));
+                    Checkpoint::write('indexer/indexer_anime.failed', json_encode($failedIds, JSON_THROW_ON_ERROR));
                 }
 
                 sleep($delay);
             } catch (\Exception $e) {
                 echo "[SKIPPED] Failed to fetch {$url}\n";
                 $failedIds[] = $id;
-                Storage::put('indexer/indexer_anime.failed', json_encode($failedIds, JSON_THROW_ON_ERROR));
+                Checkpoint::write('indexer/indexer_anime.failed', json_encode($failedIds, JSON_THROW_ON_ERROR));
             }
 
             $success[] = $id;
-            Storage::put('indexer/indexer_anime.save', $i);
+            Checkpoint::write('indexer/indexer_anime.save', (string) $i);
         }
 
         Storage::delete('indexer/indexer_anime.save');
@@ -151,7 +152,7 @@ class AnimeIndexer extends Command
 
         $ids = array_merge($ids['sfw'], $ids['nsfw']);
         sort($ids, SORT_NUMERIC);
-        Storage::put('indexer/anime_mal_id.json', json_encode($ids, JSON_THROW_ON_ERROR));
+        Checkpoint::write('indexer/anime_mal_id.json', json_encode($ids, JSON_THROW_ON_ERROR));
 
         return json_decode(Storage::get('indexer/anime_mal_id.json'));
     }

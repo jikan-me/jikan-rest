@@ -27,6 +27,7 @@ final class CatalogueSync extends Command
             return 2;
         }
         $data = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+        unset($raw);
         if (!is_array($data) || !$data || array_diff(array_keys($data), self::FAMILIES)) {
             return 2;
         }
@@ -38,7 +39,7 @@ final class CatalogueSync extends Command
             $data = [$selected => $data[$selected]];
         }
         $cutoff = now()->getTimestamp() - $age;
-        $queue = [];
+        $queue = new \SplMaxHeap;
         $report = [];
         foreach ($data as $family => $ids) {
             if (!is_array($ids) || !array_is_list($ids) || !$ids) {
@@ -50,7 +51,7 @@ final class CatalogueSync extends Command
                 }
             }
             $times = array_fill_keys($ids, null);
-            foreach ($store->scan($family) as $row) {
+            foreach ($store->scan($family, freshnessOnly: true) as $row) {
                 $id = $row['mal_id'] ?? null;
                 if (is_int($id) && array_key_exists($id, $times)) {
                     $times[$id] = self::stamp($row);
@@ -70,19 +71,25 @@ final class CatalogueSync extends Command
                 if ($pending) {
                     $retry++;
                 }
-                $queue[] = [$pending ? 0 : ($time === null ? 1 : 2), $time ?? 0, $family, $id];
+                if ($this->option('apply') && !Cache::has("sync:defer:$family:$id")) {
+                    $queue->insert([$pending ? 0 : ($time === null ? 1 : 2), $time ?? 0, $family, $id]);
+                    if ($queue->count() > $limit) {
+                        $queue->extract();
+                    }
+                }
             }
             $total = count($times);
+            unset($times, $failed, $data[$family]);
             $report[$family] = ['expected' => $total, 'missing' => $missing, 'stale' => $stale, 'retry' => $retry,
                 'coverage_pct' => round(100 * ($total - $missing) / $total, 2), 'fresh_pct' => round(100 * ($total - $missing - $stale) / $total, 2)];
         }
-        sort($queue);
+
         $this->line(json_encode($report, JSON_THROW_ON_ERROR));
         if (!$this->option('apply')) {
             return 0;
         }
         $attempted = $errors = 0;
-        foreach ($queue as [,, $family,$id]) {
+        foreach (array_reverse(iterator_to_array($queue, false)) as [,, $family,$id]) {
             if ($attempted >= $limit) {
                 break;
             }

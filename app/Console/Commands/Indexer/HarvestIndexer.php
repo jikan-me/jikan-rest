@@ -78,6 +78,7 @@ class HarvestIndexer extends Command
             return self::FAILURE;
         }
 
+        $guard = new Checkpoint('harvest', $this->option('merge') || $this->shards === 1 ? null : $this->shard);
         if ($this->option('merge')) {
             $this->mergeShards();
 
@@ -170,6 +171,11 @@ class HarvestIndexer extends Command
             $this->info("Resuming from index: {$index}");
         }
 
+        if (!$failed && $resume && $index === count($this->ids) && Storage::exists($savePath)) {
+            Storage::delete($savePath);
+
+            return;
+        }
         if ($index > 0 && !isset($this->ids[$index])) {
             $index = 0;
             $this->warn('Invalid index; set back to 0');
@@ -212,7 +218,7 @@ class HarvestIndexer extends Command
                 }
                 $completed = [];
                 if (!$failed) {
-                    Storage::put($savePath, (string) $i);
+                    Checkpoint::write($savePath, (string) ($i + 1));
                 }
             }
             sleep($delay);
@@ -222,7 +228,9 @@ class HarvestIndexer extends Command
         foreach ($completed as $completedId) {
             $ledger->succeeded($completedId);
         }
-        if (!$failed) {
+        if (!$failed && $i < $count) {
+            Checkpoint::write($savePath, (string) $i);
+        } elseif (!$failed) {
             Storage::delete($savePath);
         }
         echo "---------\n{$kind} done. {$done} harvested; ".count($failedIds)." failed (re-run with --failed).\n";
@@ -336,9 +344,7 @@ class HarvestIndexer extends Command
         foreach (self::HARVEST_FAMILIES as $family) {
             $ids = array_keys($this->harvestSet[$family]);
             sort($ids, SORT_NUMERIC);
-            if (!Storage::put($this->harvestPath($family), json_encode($ids, JSON_THROW_ON_ERROR))) {
-                throw new \RuntimeException("Cannot save harvested {$family} ids");
-            }
+            Checkpoint::write($this->harvestPath($family), json_encode($ids, JSON_THROW_ON_ERROR));
         }
     }
 
@@ -367,7 +373,7 @@ class HarvestIndexer extends Command
 
         $list = array_keys($ids);
         sort($list, SORT_NUMERIC);
-        Storage::put('indexer/harvest_producers.json', json_encode($list, JSON_THROW_ON_ERROR));
+        Checkpoint::write('indexer/harvest_producers.json', json_encode($list, JSON_THROW_ON_ERROR));
         $this->info('Wrote '.count($list).' producer ids to storage/app/indexer/harvest_producers.json');
         $this->line('Next: indexer:producers --source=harvest');
     }
@@ -400,7 +406,7 @@ class HarvestIndexer extends Command
             }
             $merged = array_keys($ids);
             sort($merged, SORT_NUMERIC);
-            Storage::put("indexer/harvest_{$family}.json", json_encode($merged, JSON_THROW_ON_ERROR));
+            Checkpoint::write("indexer/harvest_{$family}.json", json_encode($merged, JSON_THROW_ON_ERROR));
             $this->info("Merged {$family}: ".count($merged).' ids');
         }
     }
