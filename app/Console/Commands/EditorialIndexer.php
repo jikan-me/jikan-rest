@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Storage;
 
 class EditorialIndexer extends Command
 {
-    protected $signature = 'indexer:news {--pages=1} {--id=} {--resume} {--failed} {--search-only}';
+    protected $signature = 'indexer:news {--pages=1} {--tag=} {--hydrate=} {--id=} {--resume} {--failed} {--search-only}';
 
     protected $description = 'Populate local news metadata and synchronize configured search';
 
@@ -24,7 +24,12 @@ class EditorialIndexer extends Command
         $file = "indexer/editorial-$family.json";
         $id = $this->option('id');
         $pages = filter_var($this->option('pages'), FILTER_VALIDATE_INT);
-        if (!$pages || $pages < 1 || $pages > 1000 || ($id !== null && (!ctype_digit($id) || (int) $id < 1)) || count(array_filter([$id !== null, $this->option('resume'), $this->option('failed'), $this->option('search-only')])) > 1) {
+        $tag = $this->option('tag');
+        $hydrate = $this->option('hydrate');
+        if (($tag !== null && !preg_match('/^[A-Za-z0-9_-]{1,100}$/D', $tag)) || ($hydrate !== null && (!ctype_digit((string) $hydrate) || (int) $hydrate < 1 || (int) $hydrate > 100))) {
+            return 2;
+        }
+        if (!$pages || $pages < 1 || $pages > 1000 || ($id !== null && (!ctype_digit((string) $id) || (int) $id < 1)) || count(array_filter([$id !== null, $tag !== null, $hydrate !== null, $this->option('resume'), $this->option('failed'), $this->option('search-only')])) > 1) {
             return 2;
         }
         $guard = new Checkpoint("editorial-$family");
@@ -42,12 +47,17 @@ class EditorialIndexer extends Command
             }
             if ($id !== null) {
                 $jobs[] = ['detail', (int) $id];
+            } elseif ($hydrate !== null) {
+                $rows = $store->query($family)->whereNull('refreshed_at')->orderBy('feed_order')->orderBy('mal_id')->limit((int) $hydrate)->get();
+                foreach ($rows as $row) {
+                    $jobs[] = ['detail', (int) data_get($row, 'mal_id')];
+                }
             } else {
-                if ($family === 'articles') {
+                if ($family === 'articles' && $tag === null) {
                     $jobs[] = ['pinned', 1];
                 }
                 foreach (range(1, $pages) as $number) {
-                    $jobs[] = ['recent', $number];
+                    $jobs[] = [$tag === null ? 'recent' : 'tag:'.$tag, $number];
                 }
             }
         }
@@ -62,7 +72,7 @@ class EditorialIndexer extends Command
                 return 1;
             }
             array_shift($jobs);
-            if ($kind === 'recent' && !$feed['more']) {
+            if (($kind === 'recent' || str_starts_with($kind, 'tag:')) && !$feed['more']) {
                 break;
             }
             if ($jobs) {

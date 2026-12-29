@@ -44,4 +44,21 @@ final class EditorialIngestionTest extends TestCase
         self::assertSame('Brief', $record['excerpt']);
         Storage::assertMissing('indexer/editorial-news.json');
     }
+
+    public function testTagBackfillAndBoundedDetailHydration(): void
+    {
+        Storage::fake();
+        $source = $this->mock(EditorialSource::class);
+        $row = ['mal_id' => 3, 'title' => 'Interview', 'tags' => []];
+        $source->shouldReceive('fetch')->once()->with('articles', 'tag:interview', 1)->andReturn(['rows' => [$row, ['mal_id' => 4, 'title' => 'Other']], 'more' => false]);
+        $source->shouldReceive('fetch')->once()->with('articles', 'detail', 3)->andReturn(['rows' => [$row + ['date' => '2026-01-01T00:00:00Z']], 'more' => false]);
+        $this->artisan('indexer:articles --tag=interview --pages=10')->assertSuccessful();
+        $this->artisan('indexer:articles --hydrate=1')->assertSuccessful();
+        $store = app(DocumentStore::class);
+        $record = $store->find('articles', 'mal_id', 3);
+        self::assertSame('interview', $record['tags'][0]['mal_id']);
+        self::assertSame(1767225600, $record['timestamp']);
+        self::assertArrayNotHasKey('refreshed_at', $store->find('articles', 'mal_id', 4));
+        $this->artisan('indexer:articles --hydrate=101')->assertExitCode(2);
+    }
 }
