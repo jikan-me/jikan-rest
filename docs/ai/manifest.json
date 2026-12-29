@@ -10,6 +10,10 @@
                 "parameters": {
                     "type": "object",
                     "properties": {
+                        "producer": {
+                            "type": "integer",
+                            "description": "Single producer ID. Do not combine with producers."
+                        },
                         "unapproved": {
                             "type": "boolean",
                             "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
@@ -405,6 +409,15 @@
                 "parameters": {
                     "type": "object",
                     "properties": {
+                        "sort": {
+                            "type": "string",
+                            "description": "Review ordering",
+                            "enum": [
+                                "mostVoted",
+                                "newest",
+                                "oldest"
+                            ]
+                        },
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
@@ -1539,6 +1552,15 @@
                 "parameters": {
                     "type": "object",
                     "properties": {
+                        "sort": {
+                            "type": "string",
+                            "description": "Review ordering",
+                            "enum": [
+                                "mostVoted",
+                                "newest",
+                                "oldest"
+                            ]
+                        },
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
@@ -2222,6 +2244,15 @@
                 "parameters": {
                     "type": "object",
                     "properties": {
+                        "sort": {
+                            "type": "string",
+                            "description": "Review ordering",
+                            "enum": [
+                                "mostVoted",
+                                "newest",
+                                "oldest"
+                            ]
+                        },
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
@@ -2251,6 +2282,15 @@
                 "parameters": {
                     "type": "object",
                     "properties": {
+                        "sort": {
+                            "type": "string",
+                            "description": "Review ordering",
+                            "enum": [
+                                "mostVoted",
+                                "newest",
+                                "oldest"
+                            ]
+                        },
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
@@ -2357,6 +2397,10 @@
                 "parameters": {
                     "type": "object",
                     "properties": {
+                        "kids": {
+                            "type": "boolean",
+                            "description": "This is a flag. When supplied it will include entries with the Kids genres in specific endpoints that filter them out by default. You do not need to pass a value to it. e.g usage: `?kids`"
+                        },
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
@@ -2406,6 +2450,10 @@
                 "parameters": {
                     "type": "object",
                     "properties": {
+                        "kids": {
+                            "type": "boolean",
+                            "description": "This is a flag. When supplied it will include entries with the Kids genres in specific endpoints that filter them out by default. You do not need to pass a value to it. e.g usage: `?kids`"
+                        },
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
@@ -2455,6 +2503,10 @@
                 "parameters": {
                     "type": "object",
                     "properties": {
+                        "kids": {
+                            "type": "boolean",
+                            "description": "This is a flag. When supplied it will include entries with the Kids genres in specific endpoints that filter them out by default. You do not need to pass a value to it. e.g usage: `?kids`"
+                        },
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
@@ -2581,6 +2633,10 @@
                 "parameters": {
                     "type": "object",
                     "properties": {
+                        "sfw": {
+                            "type": "boolean",
+                            "description": "'Safe For Work'. This is a flag. When supplied it will filter out entries according to the SFW Policy. You do not need to pass a value to it. e.g usage: `?sfw`"
+                        },
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
@@ -2803,6 +2859,46 @@
                 "parameters": {
                     "type": "object",
                     "properties": {
+                        "order_by": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "order_by2": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "q": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "sort": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "airing_status": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "year": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "producer": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "aired_from": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "aired_to": {
+                            "type": "string",
+                            "description": ""
+                        },
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
@@ -2826,7 +2922,7 @@
             "type": "function",
             "function": {
                 "name": "getUserClubs",
-                "description": "User clubs\n\nReturns the clubs joined by a user by username, paginated by page.",
+                "description": "User clubs\n\nReturns clubs joined by a user. The legacy page parameter is ignored by the upstream lookup.",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -2984,6 +3080,42 @@
                 "parameters": {
                     "type": "object",
                     "properties": {
+                        "order_by": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "order_by2": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "q": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "sort": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "magazine": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "published_from": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "published_to": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "publishing_status": {
+                            "type": "string",
+                            "description": ""
+                        },
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
@@ -3183,6 +3315,10 @@
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "producer": {
+                        "type": "integer",
+                        "description": "Single producer ID. Do not combine with producers."
+                    },
                     "unapproved": {
                         "type": "boolean",
                         "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
@@ -3539,6 +3675,15 @@
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "sort": {
+                        "type": "string",
+                        "description": "Review ordering",
+                        "enum": [
+                            "mostVoted",
+                            "newest",
+                            "oldest"
+                        ]
+                    },
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
@@ -4556,6 +4701,15 @@
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "sort": {
+                        "type": "string",
+                        "description": "Review ordering",
+                        "enum": [
+                            "mostVoted",
+                            "newest",
+                            "oldest"
+                        ]
+                    },
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
@@ -5164,6 +5318,15 @@
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "sort": {
+                        "type": "string",
+                        "description": "Review ordering",
+                        "enum": [
+                            "mostVoted",
+                            "newest",
+                            "oldest"
+                        ]
+                    },
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
@@ -5190,6 +5353,15 @@
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "sort": {
+                        "type": "string",
+                        "description": "Review ordering",
+                        "enum": [
+                            "mostVoted",
+                            "newest",
+                            "oldest"
+                        ]
+                    },
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
@@ -5287,6 +5459,10 @@
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "kids": {
+                        "type": "boolean",
+                        "description": "This is a flag. When supplied it will include entries with the Kids genres in specific endpoints that filter them out by default. You do not need to pass a value to it. e.g usage: `?kids`"
+                    },
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
@@ -5333,6 +5509,10 @@
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "kids": {
+                        "type": "boolean",
+                        "description": "This is a flag. When supplied it will include entries with the Kids genres in specific endpoints that filter them out by default. You do not need to pass a value to it. e.g usage: `?kids`"
+                    },
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
@@ -5379,6 +5559,10 @@
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "kids": {
+                        "type": "boolean",
+                        "description": "This is a flag. When supplied it will include entries with the Kids genres in specific endpoints that filter them out by default. You do not need to pass a value to it. e.g usage: `?kids`"
+                    },
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
@@ -5496,6 +5680,10 @@
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "sfw": {
+                        "type": "boolean",
+                        "description": "'Safe For Work'. This is a flag. When supplied it will filter out entries according to the SFW Policy. You do not need to pass a value to it. e.g usage: `?sfw`"
+                    },
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
@@ -5694,6 +5882,46 @@
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "order_by": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "order_by2": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "q": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "sort": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "airing_status": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "year": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "producer": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "aired_from": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "aired_to": {
+                        "type": "string",
+                        "description": ""
+                    },
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
@@ -5714,7 +5942,7 @@
         },
         {
             "name": "getUserClubs",
-            "description": "User clubs\n\nReturns the clubs joined by a user by username, paginated by page.",
+            "description": "User clubs\n\nReturns clubs joined by a user. The legacy page parameter is ignored by the upstream lookup.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -5854,6 +6082,42 @@
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "order_by": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "order_by2": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "q": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "sort": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "magazine": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "published_from": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "published_to": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "publishing_status": {
+                        "type": "string",
+                        "description": ""
+                    },
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."

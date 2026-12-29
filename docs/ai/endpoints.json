@@ -957,7 +957,7 @@
             "path": "/users/{username}/clubs",
             "operationId": "getUserClubs",
             "summary": "User clubs",
-            "description": "Returns the clubs joined by a user by **username**, paginated by **page**.",
+            "description": "Returns clubs joined by a user. The legacy page parameter is ignored by the upstream lookup.",
             "tags": [
                 "users"
             ]

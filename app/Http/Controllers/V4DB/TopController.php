@@ -71,6 +71,7 @@ class TopController extends Controller
         description: 'Returns the top-ranked manga. Can be filtered by **type** and **filter**.',
         tags: ['top'],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/sfw'),
             new OA\Parameter(
                 name: 'fields',
                 in: 'query',
