@@ -68,7 +68,7 @@ final class DocumentQuery extends Builder
         $path = str_replace('.', ',', $name);
         /** @var literal-string $path */
         $sql = "(payload::jsonb #>> '{".$path."}')";
-        if (in_array($name, ['mal_id', 'rank', 'episodes', 'volumes', 'chapters', 'score', 'scored_by', 'popularity', 'members', 'favorites', 'member_favorites', 'timestamp', 'count', 'year', 'number', 'comments'], true)) {
+        if (in_array($name, ['mal_id', 'rank', 'episodes', 'volumes', 'chapters', 'score', 'scored_by', 'popularity', 'members', 'favorites', 'member_favorites', 'timestamp', 'count', 'year', 'number', 'comments', 'views', 'feed_order'], true)) {
             return "CAST(NULLIF($sql,'') AS NUMERIC)";
         }
 

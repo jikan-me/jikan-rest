@@ -4,6 +4,7 @@ namespace App\Storage;
 
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use MongoDB\Collection;
 use MongoDB\Laravel\Connection;
@@ -40,6 +41,19 @@ final class MongoStore implements DocumentStore
     public function upsert(string $family, string $key, array $document): void
     {
         $id = $document[$key] ?? throw new \InvalidArgumentException('Missing document key');
+        if (in_array($family, ['news', 'articles', 'news_tags', 'article_tags', 'editorial_feeds'], true)) {
+            Cache::remember('editorial:index:'.config('database.connections.mongodb.database').':'.$family, 3600, function () use ($family, $key) {
+                $collection = $this->collection($family);
+                $collection->createIndex([$key => 1], ['unique' => true]);
+                if ($key === 'mal_id') {
+                    $collection->createIndex(['timestamp' => -1, 'mal_id' => 1]);
+                    $collection->createIndex(['feed_order' => 1, 'mal_id' => 1]);
+                    $collection->createIndex(['tags.mal_id' => 1]);
+                }
+
+                return true;
+            });
+        }
         unset($document['_id']);
         $this->collection($family)->updateOne([$key => $id], ['$set' => $document], ['upsert' => true]);
     }

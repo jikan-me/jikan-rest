@@ -59,6 +59,7 @@ trait SyntheticMongoDbTransaction
 
         $jikanModels = self::getJikanModels();
         $tablesWithoutModels = [
+            'news', 'articles', 'news_tags', 'article_tags', 'editorial_feeds',
             'anime_characters_staff',
             'anime_episodes',
             'anime_episode',

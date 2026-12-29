@@ -43,3 +43,9 @@ if (config('jikan.recover_incremental')) {
         Schedule::command("indexer:incremental $media --resume")->everyFifteenMinutes()->withoutOverlapping(30)->onOneServer()->runInBackground();
     }
 }
+
+if (config('jikan.editorial_sync')) {
+    Schedule::command('indexer:news')->everyFifteenMinutes()->withoutOverlapping(60)->onOneServer();
+    Schedule::command('indexer:articles')->hourlyAt(7)->withoutOverlapping(60)->onOneServer();
+    Schedule::command('indexer:editorial-tags')->dailyAt('02:22')->withoutOverlapping(60)->onOneServer();
+}
