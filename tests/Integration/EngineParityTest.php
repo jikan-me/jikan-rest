@@ -3,6 +3,8 @@
 namespace Tests\Integration;
 
 use App\Anime;
+use App\Editorial\EditorialIndex;
+use App\Storage\DocumentStore;
 use App\Testing\SyntheticMongoDbTransaction;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
@@ -53,6 +55,23 @@ final class EngineParityTest extends TestCase
             $this->assertSame($original, $model->searchableAs());
         } finally {
             File::delete($model->generationFile());
+        }
+    }
+
+    public function testEditorialProviderFiltersAndHydration(): void
+    {
+        if (!in_array(config('scout.driver'), ['typesense', 'meilisearch'], true)) {
+            $this->markTestSkipped('External engine job');
+        }
+        $store = app(DocumentStore::class);
+        $index = app(EditorialIndex::class);
+        $word = 'editorial'.bin2hex(random_bytes(4));
+        foreach (['news', 'articles'] as $family) {
+            foreach ([7, 1, 2] as $id) {
+                $store->upsert($family, 'mal_id', ['mal_id' => $id, 'title' => $word, 'timestamp' => 1000, 'tags' => [['mal_id' => $id === 2 ? 'other' : 'anime']]]);
+            }
+            $index->sync($store, $family);
+            self::assertSame([2, [1, 7]], $index->search($family, ['q' => $word, 'tag' => 'anime'], 1, 10, 'timestamp', 'desc'));
         }
     }
 }

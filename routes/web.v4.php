@@ -3,6 +3,7 @@
 use App\Http\Controllers\V4DB\AnimeController;
 use App\Http\Controllers\V4DB\CharacterController;
 use App\Http\Controllers\V4DB\ClubController;
+use App\Http\Controllers\V4DB\EditorialController;
 use App\Http\Controllers\V4DB\GenreController;
 use App\Http\Controllers\V4DB\MagazineController;
 use App\Http\Controllers\V4DB\MangaController;
@@ -388,3 +389,13 @@ Route::group(
         Route::get('/users', [RandomController::class, 'users'])->name('v4.random.users');
     }
 );
+
+Route::get('/news', [EditorialController::class, 'news'])->name('v4.news.index');
+Route::get('/news/tags', [EditorialController::class, 'newsTags'])->name('v4.news.tags');
+Route::get('/news/tags/{tag}', [EditorialController::class, 'newsByTag'])->where('tag', '[a-zA-Z0-9_.-]{1,100}')->name('v4.news.bytag');
+Route::get('/news/{id}', [EditorialController::class, 'newsDetail'])->whereNumber('id')->name('v4.news.detail');
+Route::get('/articles', [EditorialController::class, 'articles'])->name('v4.articles.index');
+Route::get('/articles/tags', [EditorialController::class, 'articlesTags'])->name('v4.articles.tags');
+Route::get('/articles/tags/{tag}', [EditorialController::class, 'articlesByTag'])->where('tag', '[a-zA-Z0-9_.-]{1,100}')->name('v4.articles.bytag');
+Route::get('/articles/pinned', [EditorialController::class, 'articlesPinned'])->name('v4.articles.pinned');
+Route::get('/articles/{id}', [EditorialController::class, 'articlesDetail'])->whereNumber('id')->name('v4.articles.detail');

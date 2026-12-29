@@ -214,6 +214,56 @@
         },
         {
             "method": "GET",
+            "path": "/articles",
+            "operationId": "getArticles",
+            "summary": "Browse locally indexed articles",
+            "description": "Metadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "tags": [
+                "articles"
+            ]
+        },
+        {
+            "method": "GET",
+            "path": "/articles/pinned",
+            "operationId": "getArticlesPinned",
+            "summary": "Pinned featured articles",
+            "description": "Metadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "tags": [
+                "articles"
+            ]
+        },
+        {
+            "method": "GET",
+            "path": "/articles/tags",
+            "operationId": "getArticlesTags",
+            "summary": "List articles tags",
+            "description": "Metadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "tags": [
+                "articles"
+            ]
+        },
+        {
+            "method": "GET",
+            "path": "/articles/tags/{tag}",
+            "operationId": "getArticlesByTag",
+            "summary": "Browse articles by tag",
+            "description": "Metadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "tags": [
+                "articles"
+            ]
+        },
+        {
+            "method": "GET",
+            "path": "/articles/{id}",
+            "operationId": "getArticlesDetail",
+            "summary": "Get articles metadata by MAL ID",
+            "description": "Metadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "tags": [
+                "articles"
+            ]
+        },
+        {
+            "method": "GET",
             "path": "/characters",
             "operationId": "getCharactersSearch",
             "summary": "Characters search",
@@ -500,6 +550,46 @@
             "description": "Returns the recent list updates of users for a manga by **id**, paginated by **page**.",
             "tags": [
                 "manga"
+            ]
+        },
+        {
+            "method": "GET",
+            "path": "/news",
+            "operationId": "getNews",
+            "summary": "Browse locally indexed news",
+            "description": "Metadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "tags": [
+                "news"
+            ]
+        },
+        {
+            "method": "GET",
+            "path": "/news/tags",
+            "operationId": "getNewsTags",
+            "summary": "List news tags",
+            "description": "Metadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "tags": [
+                "news"
+            ]
+        },
+        {
+            "method": "GET",
+            "path": "/news/tags/{tag}",
+            "operationId": "getNewsByTag",
+            "summary": "Browse news by tag",
+            "description": "Metadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "tags": [
+                "news"
+            ]
+        },
+        {
+            "method": "GET",
+            "path": "/news/{id}",
+            "operationId": "getNewsDetail",
+            "summary": "Get news metadata by MAL ID",
+            "description": "Metadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "tags": [
+                "news"
             ]
         },
         {
