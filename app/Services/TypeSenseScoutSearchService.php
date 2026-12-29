@@ -91,6 +91,14 @@ class TypeSenseScoutSearchService implements ScoutSearchService
             }
             $options = $this->adaptToShortQueries($query, $modelTitleAttributeName, $options);
 
+            if ($orderByField && isset($options['sort_by'])) {
+                $sort = str_replace('rank:', 'rank(missing_values:last):', $options['sort_by']);
+                if (!str_contains($sort, 'mal_id:') && substr_count($sort, ',') < 2) {
+                    $sort .= ',mal_id:asc';
+                }
+                $options['sort_by'] = $sort;
+            }
+
             if ($suppressExactId) {
                 $options = $this->withoutExactIdField($options);
             }

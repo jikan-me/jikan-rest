@@ -27,9 +27,9 @@ final class DefaultQueryBuilderService implements QueryBuilderService
                 ->search($requestParameters->get('q'), $searchEngineOptions['order_by'], $searchEngineOptions['sort_direction_descending']);
         } else {
             $builder = $this->searchService->setFilterParameters($requestParameters)->query();
-            if (!$requestParameters->has('order_by')) {
-                $builder = $builder->orderBy('mal_id');
-            }
+        }
+        if (!$builder instanceof Builder && $requestParameters->get('order_by') !== 'mal_id') {
+            $builder->orderBy('mal_id');
         }
 
         return $builder;

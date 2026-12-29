@@ -2575,6 +2575,12 @@
                 "operationId": "getRandomAnime",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/sfw"
+                    },
+                    {
+                        "$ref": "#/components/parameters/unapproved"
+                    },
+                    {
                         "name": "fields",
                         "in": "query",
                         "description": "Return only the listed top-level fields (comma-separated).",
@@ -2614,6 +2620,12 @@
                 "description": "Returns a random manga from the indexed catalog.",
                 "operationId": "getRandomManga",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/sfw"
+                    },
+                    {
+                        "$ref": "#/components/parameters/unapproved"
+                    },
                     {
                         "name": "fields",
                         "in": "query",
@@ -9891,16 +9903,6 @@
                 "description": "Entry Recommendations Resource",
                 "properties": {
                     "data": {
-                        "properties": {
-                            "url": {
-                                "description": "Recommendation MyAnimeList URL",
-                                "type": "string"
-                            },
-                            "votes": {
-                                "description": "Number of users who have recommended this entry",
-                                "type": "integer"
-                            }
-                        },
                         "type": "array",
                         "items": {
                             "properties": {
@@ -9914,6 +9916,14 @@
                                             "$ref": "#/components/schemas/manga_meta"
                                         }
                                     ]
+                                },
+                                "url": {
+                                    "description": "Recommendation MyAnimeList URL",
+                                    "type": "string"
+                                },
+                                "votes": {
+                                    "description": "Number of users who have recommended this entry",
+                                    "type": "integer"
                                 }
                             },
                             "type": "object"

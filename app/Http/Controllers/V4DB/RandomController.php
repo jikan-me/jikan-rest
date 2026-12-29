@@ -33,6 +33,8 @@ class RandomController extends Controller
         description: 'Returns a random anime from the indexed catalog.',
         tags: ['random'],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/sfw'),
+            new OA\Parameter(ref: '#/components/parameters/unapproved'),
             new OA\Parameter(
                 name: 'fields',
                 in: 'query',
@@ -65,6 +67,8 @@ class RandomController extends Controller
         description: 'Returns a random manga from the indexed catalog.',
         tags: ['random'],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/sfw'),
+            new OA\Parameter(ref: '#/components/parameters/unapproved'),
             new OA\Parameter(
                 name: 'fields',
                 in: 'query',

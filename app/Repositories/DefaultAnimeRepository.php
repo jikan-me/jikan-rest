@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Laravel\Scout\Builder;
 use Laravel\Scout\Builder as ScoutBuilder;
-use MongoDB\BSON\UTCDateTime;
 
 final class DefaultAnimeRepository extends DatabaseRepository implements AnimeRepository
 {
@@ -86,7 +85,7 @@ final class DefaultAnimeRepository extends DatabaseRepository implements AnimeRe
     {
         return $this
             ->queryable()
-            ->orderBy('members', 'desc');
+            ->orderBy('members', 'desc')->orderBy('mal_id');
     }
 
     /**
@@ -96,7 +95,7 @@ final class DefaultAnimeRepository extends DatabaseRepository implements AnimeRe
     {
         return $this
             ->queryable()
-            ->orderBy('favorites', 'desc');
+            ->orderBy('favorites', 'desc')->orderBy('mal_id');
     }
 
     /**
@@ -108,7 +107,7 @@ final class DefaultAnimeRepository extends DatabaseRepository implements AnimeRe
             ->queryable()
             ->whereNotNull('rank')
             ->where('rank', '>', 0)
-            ->orderBy('rank');
+            ->orderBy('rank')->orderBy('mal_id');
     }
 
     public function getCurrentlyAiring(
@@ -144,137 +143,35 @@ final class DefaultAnimeRepository extends DatabaseRepository implements AnimeRe
     ): EloquentBuilder {
         $queryable = $this->queryable(true);
 
-        if (config('database.default') !== 'mongodb') {
-            $end = (clone $to)->modify('last day of this month')->toAtomString();
-            if ($type) {
-                $queryable->where('type', $type->label);
-            }
+        $end = (clone $to)->modify('first day of next month')->toAtomString();
+        if ($type) {
+            $queryable->where('type', $type->label);
+        }
 
-            return $queryable->where(function ($group) use ($from, $end, $premiered, $includeContinuingItems) {
-                $group->where(function ($q) use ($from, $end, $premiered) {
-                    $q->where('aired.from', '>=', $from->toAtomString())->where('aired.from', '<=', $end)->where('aired.string', '!=', "{$from->year} to ?");
-                    if ($premiered !== null) {
-                        $q->whereNull('premiered');
-                    }
-                });
+        return $queryable->where(function ($group) use ($from, $end, $premiered, $includeContinuingItems) {
+            $group->where(function ($q) use ($from, $end, $premiered) {
+                $q->where('aired.from', '>=', $from->toAtomString())->where('aired.from', '<', $end)->where('aired.string', '!=', "{$from->year} to ?");
                 if ($premiered !== null) {
-                    $group->orWhere('premiered', $premiered);
-                    if ($includeContinuingItems) {
-                        $group->orWhere(function ($q) use ($from) {
-                            $q->where('airing', true)->where('aired.from', '<=', $from->toAtomString())->where(function ($dates) use ($from) {
-                                $dates->where('aired.to', '>=', $from->toAtomString())->orWhere(function ($open) use ($from) {
-                                    $open->whereNull('aired.to')->where(function ($episodes) use ($from) {
-                                        $episodes->whereNull('episodes')->orWhere(function ($long) use ($from) {
-                                            $long->where('episodes', '>=', 14)->where('aired.from', '>=', $from->copy()->startOfMonth()->subMonths(3)->toAtomString())->where('aired.from', '<', $from->copy()->startOfMonth()->toAtomString());
-                                        });
+                    $q->whereNull('premiered');
+                }
+            });
+            if ($premiered !== null) {
+                $group->orWhere('premiered', $premiered);
+                if ($includeContinuingItems) {
+                    $group->orWhere(function ($q) use ($from) {
+                        $q->where('aired.from', '<', $from->toAtomString())->where(function ($dates) use ($from) {
+                            $dates->where('aired.to', '>=', $from->toAtomString())->orWhere(function ($open) use ($from) {
+                                $open->where('airing', true)->whereNull('aired.to')->where(function ($episodes) use ($from) {
+                                    $episodes->whereNull('episodes')->orWhere(function ($long) use ($from) {
+                                        $long->where('episodes', '>=', 14)->where('aired.from', '>=', $from->copy()->startOfMonth()->subMonths(3)->toAtomString())->where('aired.from', '<', $from->copy()->startOfMonth()->toAtomString());
                                     });
                                 });
                             });
                         });
-                    }
+                    });
                 }
-            });
-        }
-        $airedFilter = ['aired.from' => [
-            '$gte' => $from->toAtomString(),
-            '$lte' => (clone $to)->modify('last day of this month')->toAtomString(),
-        ]];
-
-        $finalFilter = [];
-
-        // if the premiered parameter for the filter is not null, look for those items which have a premiered attribute set,
-        // and equals to the parameter value, OR look for those items which doesn't have premiered attribute set,
-        // they don't have a garbled aired string and their aired.from date is within the from-to parameters range.
-        // Additionally, we want to include all those items which are carry overs from previous seasons,
-        // if the includeContinuingItems argument is set to true.
-        if ($premiered !== null) {
-            $finalFilter['$or'] = [
-                ['premiered' => $premiered],
-                [
-                    'premiered' => null,
-                    'aired.string' => [
-                        '$nin' => ["{$from->year} to ?"],
-                    ],
-                    ...$airedFilter,
-                ],
-            ];
-            if ($includeContinuingItems) {
-                // these conditions will include "continuing" items from previous seasons
-                // long running shows
-                $finalFilter['$or'][] = [
-                    'aired.from' => ['$lte' => $from->toAtomString()],
-                    'aired.to' => null,
-                    'episodes' => null,
-                    'airing' => true,
-                ];
-                // We want to include those which are currently airing, and  their aired.to is past the date of the
-                // current season start.
-                $finalFilter['$or'][] = [
-                    'aired.from' => ['$lte' => $from->toAtomString()],
-                    'aired.to' => ['$gte' => $from->toAtomString()],
-                    'airing' => true,
-                ];
-                // In many cases MAL doesn't show the date until an airing show is going to be aired. So we need to get
-                // clever here.
-                // We want to include those shows which have started in previous season only (not before) and it's going
-                // to continue in the current season.
-                $finalFilter['$or'][] = [
-                    // note: this expression only works with mongodb version 5.0.0 or higher
-                    '$expr' => [
-                        '$and' => [
-                            [
-                                '$lte' => [
-                                    [
-                                        '$dateDiff' => [
-                                            'startDate' => [
-                                                '$dateFromString' => [
-                                                    'dateString' => '$aired.from',
-                                                ],
-                                            ],
-                                            'endDate' => new UTCDateTime($from),
-                                            'unit' => 'month',
-                                        ],
-                                    ],
-                                    3, // there are 3 months in a season, so anything that started in 3 months or less will be included
-                                ],
-                            ],
-                            [
-                                '$gt' => [
-                                    [
-                                        '$dateDiff' => [
-                                            'startDate' => [
-                                                '$dateFromString' => [
-                                                    'dateString' => '$aired.from',
-                                                ],
-                                            ],
-                                            'endDate' => new UTCDateTime($from),
-                                            'unit' => 'month',
-                                        ],
-                                    ],
-                                    0,
-                                ],
-                            ],
-                        ],
-                    ],
-                    'aired.to' => null,
-                    'episodes' => ['$gte' => 14],
-                    'airing' => true,
-                ];
             }
-        } else {
-            $finalFilter = array_merge($finalFilter, $airedFilter);
-            $finalFilter['aired.string'] = [
-                '$nin' => ["{$from->year} to ?"],
-            ];
-        }
-
-        if (!is_null($type)) {
-            $finalFilter['type'] = $type->label;
-        }
-
-        $queryable = $queryable->whereRaw($finalFilter);
-
-        return $queryable->orderBy('members', 'desc');
+        })->orderBy('members', 'desc')->orderBy('mal_id');
     }
 
     public function getUpcomingSeasonItems(
@@ -286,7 +183,7 @@ final class DefaultAnimeRepository extends DatabaseRepository implements AnimeRe
             $queryable = $queryable->where('type', $type->label);
         }
 
-        return $queryable->orderBy('members', 'desc');
+        return $queryable->orderBy('members', 'desc')->orderBy('mal_id');
     }
 
     /**
@@ -296,6 +193,6 @@ final class DefaultAnimeRepository extends DatabaseRepository implements AnimeRe
     {
         return $this
             ->queryable()
-            ->orderBy('score', 'desc');
+            ->orderBy('score', 'desc')->orderBy('mal_id');
     }
 }

@@ -10,6 +10,18 @@
                 "parameters": {
                     "type": "object",
                     "properties": {
+                        "unapproved": {
+                            "type": "boolean",
+                            "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
+                        },
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
@@ -146,6 +158,10 @@
                             "description": "Return only the listed top-level fields (comma-separated)."
                         },
                         "id": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "page": {
                             "type": "integer",
                             "description": ""
                         }
@@ -300,6 +316,10 @@
                         "id": {
                             "type": "integer",
                             "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": [
@@ -392,6 +412,18 @@
                         "id": {
                             "type": "integer",
                             "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "preliminary": {
+                            "type": "boolean",
+                            "description": "Any reviews left during an ongoing anime/manga, those reviews are tagged as preliminary. NOTE: Preliminary reviews are not returned by default so if the entry is airing/publishing you need to add this otherwise you will get an empty list. e.g usage: `?preliminary=true`"
+                        },
+                        "spoilers": {
+                            "type": "boolean",
+                            "description": "Any reviews that are tagged as a spoiler. Spoiler reviews are not returned by default. e.g usage: `?spoiler=true`"
                         }
                     },
                     "required": [
@@ -507,6 +539,10 @@
                         "id": {
                             "type": "integer",
                             "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": [
@@ -553,6 +589,10 @@
                         "id": {
                             "type": "integer",
                             "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": [
@@ -569,6 +609,14 @@
                 "parameters": {
                     "type": "object",
                     "properties": {
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
+                        },
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
@@ -748,6 +796,14 @@
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
                         },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
+                        },
                         "q": {
                             "type": "string",
                             "description": ""
@@ -813,6 +869,10 @@
                             "description": "Return only the listed top-level fields (comma-separated)."
                         },
                         "id": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "page": {
                             "type": "integer",
                             "description": ""
                         }
@@ -923,6 +983,14 @@
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
                         },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
+                        },
                         "q": {
                             "type": "string",
                             "description": ""
@@ -952,6 +1020,18 @@
                 "parameters": {
                     "type": "object",
                     "properties": {
+                        "unapproved": {
+                            "type": "boolean",
+                            "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
+                        },
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
@@ -1187,6 +1267,10 @@
                         "id": {
                             "type": "integer",
                             "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": [
@@ -1279,6 +1363,18 @@
                         "id": {
                             "type": "integer",
                             "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "preliminary": {
+                            "type": "boolean",
+                            "description": "Any reviews left during an ongoing anime/manga, those reviews are tagged as preliminary. NOTE: Preliminary reviews are not returned by default so if the entry is airing/publishing you need to add this otherwise you will get an empty list. e.g usage: `?preliminary=true`"
+                        },
+                        "spoilers": {
+                            "type": "boolean",
+                            "description": "Any reviews that are tagged as a spoiler. Spoiler reviews are not returned by default. e.g usage: `?spoiler=true`"
                         }
                     },
                     "required": [
@@ -1325,6 +1421,10 @@
                         "id": {
                             "type": "integer",
                             "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": [
@@ -1344,6 +1444,14 @@
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
                         },
                         "q": {
                             "type": "string",
@@ -1516,6 +1624,14 @@
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
                         },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
+                        },
                         "q": {
                             "type": "string",
                             "description": ""
@@ -1614,6 +1730,14 @@
                 "parameters": {
                     "type": "object",
                     "properties": {
+                        "sfw": {
+                            "type": "boolean",
+                            "description": "'Safe For Work'. This is a flag. When supplied it will filter out entries according to the SFW Policy. You do not need to pass a value to it. e.g usage: `?sfw`"
+                        },
+                        "unapproved": {
+                            "type": "boolean",
+                            "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
+                        },
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
@@ -1648,6 +1772,14 @@
                 "parameters": {
                     "type": "object",
                     "properties": {
+                        "sfw": {
+                            "type": "boolean",
+                            "description": "'Safe For Work'. This is a flag. When supplied it will filter out entries according to the SFW Policy. You do not need to pass a value to it. e.g usage: `?sfw`"
+                        },
+                        "unapproved": {
+                            "type": "boolean",
+                            "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
+                        },
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
@@ -1702,6 +1834,10 @@
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": []
@@ -1719,6 +1855,10 @@
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": []
@@ -1736,6 +1876,18 @@
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "preliminary": {
+                            "type": "boolean",
+                            "description": "Any reviews left during an ongoing anime/manga, those reviews are tagged as preliminary. NOTE: Preliminary reviews are not returned by default so if the entry is airing/publishing you need to add this otherwise you will get an empty list. e.g usage: `?preliminary=true`"
+                        },
+                        "spoilers": {
+                            "type": "boolean",
+                            "description": "Any reviews that are tagged as a spoiler. Spoiler reviews are not returned by default. e.g usage: `?spoiler=true`"
                         }
                     },
                     "required": []
@@ -1753,6 +1905,18 @@
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "preliminary": {
+                            "type": "boolean",
+                            "description": "Any reviews left during an ongoing anime/manga, those reviews are tagged as preliminary. NOTE: Preliminary reviews are not returned by default so if the entry is airing/publishing you need to add this otherwise you will get an empty list. e.g usage: `?preliminary=true`"
+                        },
+                        "spoilers": {
+                            "type": "boolean",
+                            "description": "Any reviews that are tagged as a spoiler. Spoiler reviews are not returned by default. e.g usage: `?spoiler=true`"
                         }
                     },
                     "required": []
@@ -1801,6 +1965,18 @@
                                 "true",
                                 "false"
                             ]
+                        },
+                        "unapproved": {
+                            "type": "boolean",
+                            "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": []
@@ -1847,6 +2023,26 @@
                                 "ona",
                                 "music"
                             ]
+                        },
+                        "sfw": {
+                            "type": "boolean",
+                            "description": "'Safe For Work'. This is a flag. When supplied it will filter out entries according to the SFW Policy. You do not need to pass a value to it. e.g usage: `?sfw`"
+                        },
+                        "unapproved": {
+                            "type": "boolean",
+                            "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
+                        },
+                        "continuing": {
+                            "type": "boolean",
+                            "description": "This is a flag. When supplied it will include entries which are continuing from previous seasons. MAL includes these items on the seasons view in the &#8243;TV (continuing)&#8243; section. (Example: https://myanimelist.net/anime/season/2024/winter) <br />Example usage: `?continuing`"
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": []
@@ -1876,6 +2072,26 @@
                                 "ona",
                                 "music"
                             ]
+                        },
+                        "sfw": {
+                            "type": "boolean",
+                            "description": "'Safe For Work'. This is a flag. When supplied it will filter out entries according to the SFW Policy. You do not need to pass a value to it. e.g usage: `?sfw`"
+                        },
+                        "unapproved": {
+                            "type": "boolean",
+                            "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
+                        },
+                        "continuing": {
+                            "type": "boolean",
+                            "description": "This is a flag. When supplied it will include entries which are continuing from previous seasons. MAL includes these items on the seasons view in the &#8243;TV (continuing)&#8243; section. (Example: https://myanimelist.net/anime/season/2024/winter) <br />Example usage: `?continuing`"
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": []
@@ -1913,6 +2129,26 @@
                                 "ona",
                                 "music"
                             ]
+                        },
+                        "sfw": {
+                            "type": "boolean",
+                            "description": "'Safe For Work'. This is a flag. When supplied it will filter out entries according to the SFW Policy. You do not need to pass a value to it. e.g usage: `?sfw`"
+                        },
+                        "unapproved": {
+                            "type": "boolean",
+                            "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
+                        },
+                        "continuing": {
+                            "type": "boolean",
+                            "description": "This is a flag. When supplied it will include entries which are continuing from previous seasons. MAL includes these items on the seasons view in the &#8243;TV (continuing)&#8243; section. (Example: https://myanimelist.net/anime/season/2024/winter) <br />Example usage: `?continuing`"
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": [
@@ -1949,6 +2185,14 @@
                         "sfw": {
                             "type": "boolean",
                             "description": "Filter out Adult entries"
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": []
@@ -1966,6 +2210,14 @@
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": []
@@ -1991,6 +2243,14 @@
                         "filter": {
                             "type": "string",
                             "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": []
@@ -2008,6 +2268,14 @@
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": []
@@ -2025,6 +2293,10 @@
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
                         },
                         "type": {
                             "type": "string",
@@ -2054,6 +2326,14 @@
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
                         },
                         "q": {
                             "type": "string",
@@ -2208,6 +2488,10 @@
                         "username": {
                             "type": "string",
                             "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": [
@@ -2276,6 +2560,10 @@
                         },
                         "username": {
                             "type": "string",
+                            "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
                             "description": ""
                         }
                     },
@@ -2381,6 +2669,10 @@
                         "username": {
                             "type": "string",
                             "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": [
@@ -2403,6 +2695,10 @@
                         },
                         "username": {
                             "type": "string",
+                            "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
                             "description": ""
                         }
                     },
@@ -2503,6 +2799,10 @@
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
                         }
                     },
                     "required": []
@@ -2534,6 +2834,18 @@
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "unapproved": {
+                        "type": "boolean",
+                        "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
+                    },
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
@@ -2661,6 +2973,10 @@
                         "description": "Return only the listed top-level fields (comma-separated)."
                     },
                     "id": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "page": {
                         "type": "integer",
                         "description": ""
                     }
@@ -2797,6 +3113,10 @@
                     "id": {
                         "type": "integer",
                         "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": [
@@ -2877,6 +3197,18 @@
                     "id": {
                         "type": "integer",
                         "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "preliminary": {
+                        "type": "boolean",
+                        "description": "Any reviews left during an ongoing anime/manga, those reviews are tagged as preliminary. NOTE: Preliminary reviews are not returned by default so if the entry is airing/publishing you need to add this otherwise you will get an empty list. e.g usage: `?preliminary=true`"
+                    },
+                    "spoilers": {
+                        "type": "boolean",
+                        "description": "Any reviews that are tagged as a spoiler. Spoiler reviews are not returned by default. e.g usage: `?spoiler=true`"
                     }
                 },
                 "required": [
@@ -2977,6 +3309,10 @@
                     "id": {
                         "type": "integer",
                         "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": [
@@ -3017,6 +3353,10 @@
                     "id": {
                         "type": "integer",
                         "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": [
@@ -3030,6 +3370,14 @@
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
+                    },
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
@@ -3188,6 +3536,14 @@
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
                     },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
+                    },
                     "q": {
                         "type": "string",
                         "description": ""
@@ -3247,6 +3603,10 @@
                         "description": "Return only the listed top-level fields (comma-separated)."
                     },
                     "id": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "page": {
                         "type": "integer",
                         "description": ""
                     }
@@ -3342,6 +3702,14 @@
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
                     },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
+                    },
                     "q": {
                         "type": "string",
                         "description": ""
@@ -3368,6 +3736,18 @@
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "unapproved": {
+                        "type": "boolean",
+                        "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
+                    },
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
@@ -3582,6 +3962,10 @@
                     "id": {
                         "type": "integer",
                         "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": [
@@ -3662,6 +4046,18 @@
                     "id": {
                         "type": "integer",
                         "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "preliminary": {
+                        "type": "boolean",
+                        "description": "Any reviews left during an ongoing anime/manga, those reviews are tagged as preliminary. NOTE: Preliminary reviews are not returned by default so if the entry is airing/publishing you need to add this otherwise you will get an empty list. e.g usage: `?preliminary=true`"
+                    },
+                    "spoilers": {
+                        "type": "boolean",
+                        "description": "Any reviews that are tagged as a spoiler. Spoiler reviews are not returned by default. e.g usage: `?spoiler=true`"
                     }
                 },
                 "required": [
@@ -3702,6 +4098,10 @@
                     "id": {
                         "type": "integer",
                         "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": [
@@ -3718,6 +4118,14 @@
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
                     },
                     "q": {
                         "type": "string",
@@ -3869,6 +4277,14 @@
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
                     },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
+                    },
                     "q": {
                         "type": "string",
                         "description": ""
@@ -3955,6 +4371,14 @@
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "sfw": {
+                        "type": "boolean",
+                        "description": "'Safe For Work'. This is a flag. When supplied it will filter out entries according to the SFW Policy. You do not need to pass a value to it. e.g usage: `?sfw`"
+                    },
+                    "unapproved": {
+                        "type": "boolean",
+                        "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
+                    },
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
@@ -3983,6 +4407,14 @@
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "sfw": {
+                        "type": "boolean",
+                        "description": "'Safe For Work'. This is a flag. When supplied it will filter out entries according to the SFW Policy. You do not need to pass a value to it. e.g usage: `?sfw`"
+                    },
+                    "unapproved": {
+                        "type": "boolean",
+                        "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
+                    },
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
@@ -4028,6 +4460,10 @@
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": []
@@ -4042,6 +4478,10 @@
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": []
@@ -4056,6 +4496,18 @@
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "preliminary": {
+                        "type": "boolean",
+                        "description": "Any reviews left during an ongoing anime/manga, those reviews are tagged as preliminary. NOTE: Preliminary reviews are not returned by default so if the entry is airing/publishing you need to add this otherwise you will get an empty list. e.g usage: `?preliminary=true`"
+                    },
+                    "spoilers": {
+                        "type": "boolean",
+                        "description": "Any reviews that are tagged as a spoiler. Spoiler reviews are not returned by default. e.g usage: `?spoiler=true`"
                     }
                 },
                 "required": []
@@ -4070,6 +4522,18 @@
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "preliminary": {
+                        "type": "boolean",
+                        "description": "Any reviews left during an ongoing anime/manga, those reviews are tagged as preliminary. NOTE: Preliminary reviews are not returned by default so if the entry is airing/publishing you need to add this otherwise you will get an empty list. e.g usage: `?preliminary=true`"
+                    },
+                    "spoilers": {
+                        "type": "boolean",
+                        "description": "Any reviews that are tagged as a spoiler. Spoiler reviews are not returned by default. e.g usage: `?spoiler=true`"
                     }
                 },
                 "required": []
@@ -4115,6 +4579,18 @@
                             "true",
                             "false"
                         ]
+                    },
+                    "unapproved": {
+                        "type": "boolean",
+                        "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": []
@@ -4155,6 +4631,26 @@
                             "ona",
                             "music"
                         ]
+                    },
+                    "sfw": {
+                        "type": "boolean",
+                        "description": "'Safe For Work'. This is a flag. When supplied it will filter out entries according to the SFW Policy. You do not need to pass a value to it. e.g usage: `?sfw`"
+                    },
+                    "unapproved": {
+                        "type": "boolean",
+                        "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
+                    },
+                    "continuing": {
+                        "type": "boolean",
+                        "description": "This is a flag. When supplied it will include entries which are continuing from previous seasons. MAL includes these items on the seasons view in the &#8243;TV (continuing)&#8243; section. (Example: https://myanimelist.net/anime/season/2024/winter) <br />Example usage: `?continuing`"
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": []
@@ -4181,6 +4677,26 @@
                             "ona",
                             "music"
                         ]
+                    },
+                    "sfw": {
+                        "type": "boolean",
+                        "description": "'Safe For Work'. This is a flag. When supplied it will filter out entries according to the SFW Policy. You do not need to pass a value to it. e.g usage: `?sfw`"
+                    },
+                    "unapproved": {
+                        "type": "boolean",
+                        "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
+                    },
+                    "continuing": {
+                        "type": "boolean",
+                        "description": "This is a flag. When supplied it will include entries which are continuing from previous seasons. MAL includes these items on the seasons view in the &#8243;TV (continuing)&#8243; section. (Example: https://myanimelist.net/anime/season/2024/winter) <br />Example usage: `?continuing`"
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": []
@@ -4215,6 +4731,26 @@
                             "ona",
                             "music"
                         ]
+                    },
+                    "sfw": {
+                        "type": "boolean",
+                        "description": "'Safe For Work'. This is a flag. When supplied it will filter out entries according to the SFW Policy. You do not need to pass a value to it. e.g usage: `?sfw`"
+                    },
+                    "unapproved": {
+                        "type": "boolean",
+                        "description": "This is a flag. When supplied it will include entries which are unapproved. Unapproved entries on MyAnimeList are those that are user submitted and have not yet been approved by MAL to show up on other pages. They will have their own specifc pages and are often removed resulting in a 404 error. You do not need to pass a value to it. e.g usage: `?unapproved`"
+                    },
+                    "continuing": {
+                        "type": "boolean",
+                        "description": "This is a flag. When supplied it will include entries which are continuing from previous seasons. MAL includes these items on the seasons view in the &#8243;TV (continuing)&#8243; section. (Example: https://myanimelist.net/anime/season/2024/winter) <br />Example usage: `?continuing`"
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": [
@@ -4248,6 +4784,14 @@
                     "sfw": {
                         "type": "boolean",
                         "description": "Filter out Adult entries"
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": []
@@ -4262,6 +4806,14 @@
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": []
@@ -4284,6 +4836,14 @@
                     "filter": {
                         "type": "string",
                         "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": []
@@ -4298,6 +4858,14 @@
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": []
@@ -4312,6 +4880,10 @@
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
                     },
                     "type": {
                         "type": "string",
@@ -4338,6 +4910,14 @@
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
                     },
                     "q": {
                         "type": "string",
@@ -4474,6 +5054,10 @@
                     "username": {
                         "type": "string",
                         "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": [
@@ -4533,6 +5117,10 @@
                     },
                     "username": {
                         "type": "string",
+                        "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
                         "description": ""
                     }
                 },
@@ -4626,6 +5214,10 @@
                     "username": {
                         "type": "string",
                         "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": [
@@ -4645,6 +5237,10 @@
                     },
                     "username": {
                         "type": "string",
+                        "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
                         "description": ""
                     }
                 },
@@ -4730,6 +5326,10 @@
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
                     }
                 },
                 "required": []

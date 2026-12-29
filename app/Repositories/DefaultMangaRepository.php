@@ -44,7 +44,7 @@ final class DefaultMangaRepository extends DatabaseRepository implements MangaRe
     {
         return $this
             ->queryable()
-            ->orderBy('members', 'desc');
+            ->orderBy('members', 'desc')->orderBy('mal_id');
     }
 
     /**
@@ -52,7 +52,7 @@ final class DefaultMangaRepository extends DatabaseRepository implements MangaRe
      */
     public function orderByFavoriteCount(): EloquentBuilder|ScoutBuilder
     {
-        return $this->queryable()->orderBy('favorites', 'desc');
+        return $this->queryable()->orderBy('favorites', 'desc')->orderBy('mal_id');
     }
 
     /**
@@ -63,7 +63,7 @@ final class DefaultMangaRepository extends DatabaseRepository implements MangaRe
         return $this->queryable()
             ->whereNotNull('rank')
             ->where('rank', '>', 0)
-            ->orderBy('rank');
+            ->orderBy('rank')->orderBy('mal_id');
     }
 
     /**
@@ -82,6 +82,6 @@ final class DefaultMangaRepository extends DatabaseRepository implements MangaRe
     {
         return $this
             ->queryable()
-            ->orderBy('score', 'desc');
+            ->orderBy('score', 'desc')->orderBy('mal_id');
     }
 }

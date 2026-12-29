@@ -19,12 +19,10 @@ use OpenApi\Attributes as OA;
                 type: 'object',
                 properties: [
                     new OA\Property(property: 'entry', type: 'object', oneOf: [new OA\Schema(ref: '#/components/schemas/anime_meta'), new OA\Schema(ref: '#/components/schemas/manga_meta')]),
+                    new OA\Property(property: 'url', type: 'string', description: 'Recommendation MyAnimeList URL'),
+                    new OA\Property(property: 'votes', type: 'integer', description: 'Number of users who have recommended this entry'),
                 ],
             ),
-            properties: [
-                new OA\Property(property: 'url', type: 'string', description: 'Recommendation MyAnimeList URL'),
-                new OA\Property(property: 'votes', type: 'integer', description: 'Number of users who have recommended this entry'),
-            ],
         ),
     ],
 )]

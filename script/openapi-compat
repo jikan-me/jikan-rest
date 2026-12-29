@@ -22,7 +22,11 @@ def compare(base, head):
         if "items" in old:
             check(old["items"], new.get("items", {}), path+"[]")
         for key, child in old.get("properties", {}).items():
-            if key not in new.get("properties", {}):
+            # Array-level properties do not describe JSON array elements.
+            # If moved to items, still enforce their original schema there.
+            if old.get("type") == "array" and key in new.get("items", {}).get("properties", {}):
+                check(child, new["items"]["properties"][key], path+"[]."+key)
+            elif key not in new.get("properties", {}):
                 issues.append(f"{path} lost {key}")
             else:
                 check(child, new["properties"][key], path+"."+key)

@@ -38,6 +38,10 @@ final class SearchEngineSearchService extends SearchServiceBase
             }
         }
 
+        if ($meili && $orderByFields && $orderByFields !== 'mal_id') {
+            $builder->orderBy('mal_id');
+        }
+
         return $builder;
     }
 }

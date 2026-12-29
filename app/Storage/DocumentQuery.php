@@ -131,6 +131,10 @@ final class DocumentQuery extends Builder
 
     public function orderBy($column, $direction = 'asc')
     {
+        if ($column === 'rank') {
+            $this->orderByRaw('('.$this->field('rank').' IS NULL) ASC');
+        }
+
         return parent::orderBy(is_string($column) ? new Expression($this->field($column)) : $column, $direction);
     }
 
