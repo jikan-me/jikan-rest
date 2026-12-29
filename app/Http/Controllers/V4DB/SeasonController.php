@@ -21,6 +21,7 @@ class SeasonController extends Controller
         description: 'Returns the anime currently airing this season. Can be filtered by **filter** and supports pagination via **page**.',
         tags: ['seasons'],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/kids'),
             new OA\Parameter(
                 name: 'fields',
                 in: 'query',
@@ -63,6 +64,7 @@ class SeasonController extends Controller
         description: 'Returns the anime that aired in a specific **year** and **season**. Can be filtered by **filter** and supports pagination via **page**.',
         tags: ['seasons'],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/kids'),
             new OA\Parameter(
                 name: 'fields',
                 in: 'query',
@@ -168,6 +170,7 @@ class SeasonController extends Controller
         description: 'Returns the anime of the upcoming season. Can be filtered by **filter** and supports pagination via **page**.',
         tags: ['seasons'],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/kids'),
             new OA\Parameter(
                 name: 'fields',
                 in: 'query',

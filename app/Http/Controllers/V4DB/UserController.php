@@ -325,6 +325,16 @@ class UserController extends Controller
         tags: ['users'],
         deprecated: true,
         parameters: [
+            new OA\Parameter(name: 'order_by', in: 'query', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'order_by2', in: 'query', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'q', in: 'query', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'sort', in: 'query', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'page', in: 'query', schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'airing_status', in: 'query', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'year', in: 'query', schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'producer', in: 'query', schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'aired_from', in: 'query', schema: new OA\Schema(type: 'string', format: 'date')),
+            new OA\Parameter(name: 'aired_to', in: 'query', schema: new OA\Schema(type: 'string', format: 'date')),
             new OA\Parameter(
                 name: 'fields',
                 in: 'query',
@@ -365,6 +375,15 @@ class UserController extends Controller
         tags: ['users'],
         deprecated: true,
         parameters: [
+            new OA\Parameter(name: 'order_by', in: 'query', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'order_by2', in: 'query', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'q', in: 'query', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'sort', in: 'query', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'page', in: 'query', schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'magazine', in: 'query', schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'published_from', in: 'query', schema: new OA\Schema(type: 'string', format: 'date')),
+            new OA\Parameter(name: 'published_to', in: 'query', schema: new OA\Schema(type: 'string', format: 'date')),
+            new OA\Parameter(name: 'publishing_status', in: 'query', schema: new OA\Schema(type: 'string')),
             new OA\Parameter(
                 name: 'fields',
                 in: 'query',
@@ -475,7 +494,7 @@ class UserController extends Controller
         path: '/users/{username}/clubs',
         operationId: 'getUserClubs',
         summary: 'User clubs',
-        description: 'Returns the clubs joined by a user by **username**, paginated by **page**.',
+        description: 'Returns clubs joined by a user. The legacy page parameter is ignored by the upstream lookup.',
         tags: ['users'],
         parameters: [
             new OA\Parameter(

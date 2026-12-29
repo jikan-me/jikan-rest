@@ -724,6 +724,19 @@
                 "operationId": "getAnimeReviews",
                 "parameters": [
                     {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Review ordering",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "mostVoted",
+                                "newest",
+                                "oldest"
+                            ]
+                        }
+                    },
+                    {
                         "name": "fields",
                         "in": "query",
                         "description": "Return only the listed top-level fields (comma-separated).",
@@ -2022,6 +2035,19 @@
                 "operationId": "getMangaReviews",
                 "parameters": [
                     {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Review ordering",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "mostVoted",
+                                "newest",
+                                "oldest"
+                            ]
+                        }
+                    },
+                    {
                         "name": "fields",
                         "in": "query",
                         "description": "Return only the listed top-level fields (comma-separated).",
@@ -2863,6 +2889,19 @@
                 "operationId": "getRecentAnimeReviews",
                 "parameters": [
                     {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Review ordering",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "mostVoted",
+                                "newest",
+                                "oldest"
+                            ]
+                        }
+                    },
+                    {
                         "name": "fields",
                         "in": "query",
                         "description": "Return only the listed top-level fields (comma-separated).",
@@ -2925,6 +2964,19 @@
                 "description": "Returns the most recent manga reviews. Supports pagination via **page**, with **preliminary** and **spoilers** toggles.",
                 "operationId": "getRecentMangaReviews",
                 "parameters": [
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Review ordering",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "mostVoted",
+                                "newest",
+                                "oldest"
+                            ]
+                        }
+                    },
                     {
                         "name": "fields",
                         "in": "query",
@@ -3094,6 +3146,15 @@
                 "description": "Searches the anime catalog. Accepts filters such as **q**, **type**, **score**, **status**, **rating**, **genres**, **order_by**, and **sort**, with pagination via **page**.",
                 "operationId": "getAnimeSearch",
                 "parameters": [
+                    {
+                        "name": "producer",
+                        "in": "query",
+                        "description": "Single producer ID. Do not combine with producers.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
                     {
                         "$ref": "#/components/parameters/unapproved"
                     },
@@ -3860,6 +3921,9 @@
                 "operationId": "getSeasonNow",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/kids"
+                    },
+                    {
                         "name": "fields",
                         "in": "query",
                         "description": "Return only the listed top-level fields (comma-separated).",
@@ -3925,6 +3989,9 @@
                 "description": "Returns the anime that aired in a specific **year** and **season**. Can be filtered by **filter** and supports pagination via **page**.",
                 "operationId": "getSeason",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/kids"
+                    },
                     {
                         "name": "fields",
                         "in": "query",
@@ -4042,6 +4109,9 @@
                 "description": "Returns the anime of the upcoming season. Can be filtered by **filter** and supports pagination via **page**.",
                 "operationId": "getSeasonUpcoming",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/kids"
+                    },
                     {
                         "name": "fields",
                         "in": "query",
@@ -4180,6 +4250,9 @@
                 "description": "Returns the top-ranked manga. Can be filtered by **type** and **filter**.",
                 "operationId": "getTopManga",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/sfw"
+                    },
                     {
                         "name": "fields",
                         "in": "query",
@@ -4825,6 +4898,78 @@
                 "operationId": "getUserAnimelist",
                 "parameters": [
                     {
+                        "name": "order_by",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "order_by2",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "airing_status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "producer",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "aired_from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "aired_to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
                         "name": "fields",
                         "in": "query",
                         "description": "Return only the listed top-level fields (comma-separated).",
@@ -4873,6 +5018,71 @@
                 "description": "Returns the manga list of a user by **username**, optionally filtered by **status**. Note: MyAnimeList discontinued user lists on May 1st, 2022.",
                 "operationId": "getUserMangaList",
                 "parameters": [
+                    {
+                        "name": "order_by",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "order_by2",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "magazine",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "published_from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "published_to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "publishing_status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
                     {
                         "name": "fields",
                         "in": "query",
@@ -5078,7 +5288,7 @@
                     "users"
                 ],
                 "summary": "User clubs",
-                "description": "Returns the clubs joined by a user by **username**, paginated by **page**.",
+                "description": "Returns clubs joined by a user. The legacy page parameter is ignored by the upstream lookup.",
                 "operationId": "getUserClubs",
                 "parameters": [
                     {

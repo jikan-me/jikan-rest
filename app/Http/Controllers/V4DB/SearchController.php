@@ -23,6 +23,7 @@ class SearchController extends Controller
         description: 'Searches the anime catalog. Accepts filters such as **q**, **type**, **score**, **status**, **rating**, **genres**, **order_by**, and **sort**, with pagination via **page**.',
         tags: ['anime'],
         parameters: [
+            new OA\Parameter(name: 'producer', in: 'query', description: 'Single producer ID. Do not combine with producers.', schema: new OA\Schema(type: 'integer', minimum: 1)),
             new OA\Parameter(ref: '#/components/parameters/unapproved'),
             new OA\Parameter(ref: '#/components/parameters/page'),
             new OA\Parameter(ref: '#/components/parameters/limit'),

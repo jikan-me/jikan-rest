@@ -400,6 +400,7 @@ class MangaController extends Controller
         description: 'Returns the reviews of a manga by **id**. Supports pagination via **page**, with **preliminary** and **spoilers** toggles for review types.',
         tags: ['manga'],
         parameters: [
+            new OA\Parameter(name: 'sort', in: 'query', description: 'Review ordering', schema: new OA\Schema(type: 'string', enum: ['mostVoted', 'newest', 'oldest'])),
             new OA\Parameter(
                 name: 'fields',
                 in: 'query',

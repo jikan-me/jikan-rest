@@ -40,7 +40,8 @@ abstract class QueryReviewsHandler extends RequestHandlerWithScraperCache
                     $spoilers,
                     $preliminary
                 )
-            )
+            ),
+            $requestParams->get('page', 1)
         );
     }
 }

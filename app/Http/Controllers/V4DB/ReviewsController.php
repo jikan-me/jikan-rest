@@ -75,6 +75,7 @@ class ReviewsController extends Controller
         description: 'Returns the most recent anime reviews. Supports pagination via **page**, with **preliminary** and **spoilers** toggles.',
         tags: ['reviews'],
         parameters: [
+            new OA\Parameter(name: 'sort', in: 'query', description: 'Review ordering', schema: new OA\Schema(type: 'string', enum: ['mostVoted', 'newest', 'oldest'])),
             new OA\Parameter(
                 name: 'fields',
                 in: 'query',
@@ -119,6 +120,7 @@ class ReviewsController extends Controller
         description: 'Returns the most recent manga reviews. Supports pagination via **page**, with **preliminary** and **spoilers** toggles.',
         tags: ['reviews'],
         parameters: [
+            new OA\Parameter(name: 'sort', in: 'query', description: 'Review ordering', schema: new OA\Schema(type: 'string', enum: ['mostVoted', 'newest', 'oldest'])),
             new OA\Parameter(
                 name: 'fields',
                 in: 'query',
