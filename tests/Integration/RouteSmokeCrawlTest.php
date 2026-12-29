@@ -41,6 +41,7 @@ final class RouteSmokeCrawlTest extends TestCase
         'username' => 'Xinil',
         'year' => 2024,
         'season' => 'winter',
+        'tag' => 'anime',
     ];
 
     /** Extra query strings exercising DTO branches the bare URL does not reach. */

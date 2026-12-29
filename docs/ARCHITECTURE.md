@@ -10,9 +10,9 @@
 
 Read-only public v4 JSON API over MyAnimeList data. Laravel **13** (PHP 8.4),
 MongoDB via `mongodb/laravel-mongodb` **v5**, served by **Octane** (Swoole
-default) with optional Scout **Typesense** search. Public contract: **101
-documented v4 operations** (102 named v4 routes — the extra is `v4.root` — 110
-routes registered in total including the meta/docs routes in `routes/api.php`),
+default) with optional Scout **Typesense** search. Public contract: **110
+documented v4 operations** (111 named v4 routes — the extra is `v4.root` — see the
+extra meta/docs routes in `routes/api.php`),
 no auth, no sessions, no Blade.
 
 ```

@@ -63,6 +63,15 @@ return [
          *
          * Anime
          */
+        'v4.news.index' => 900,
+        'v4.news.bytag' => 900,
+        'v4.news.detail' => 21600,
+        'v4.news.tags' => 86400,
+        'v4.articles.index' => 900,
+        'v4.articles.bytag' => 900,
+        'v4.articles.detail' => 21600,
+        'v4.articles.tags' => 86400,
+        'v4.articles.pinned' => 3600,
         'v4.anime.main' => env('CACHE_DEFAULT_EXPIRE'),
         'v4.anime.full' => env('CACHE_DEFAULT_EXPIRE'),
         'v4.anime.characters' => env('CACHE_DEFAULT_EXPIRE'),

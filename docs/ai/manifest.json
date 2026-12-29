@@ -564,6 +564,189 @@
         {
             "type": "function",
             "function": {
+                "name": "getArticles",
+                "description": "Browse locally indexed articles\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "fields": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "tag": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "q": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "author": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "start_date": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "end_date": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "order_by": {
+                            "type": "string",
+                            "description": "",
+                            "enum": [
+                                "date",
+                                "mal_id",
+                                "views"
+                            ]
+                        },
+                        "sort": {
+                            "type": "string",
+                            "description": "",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    },
+                    "required": []
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "getArticlesPinned",
+                "description": "Pinned featured articles\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "fields": {
+                            "type": "string",
+                            "description": ""
+                        }
+                    },
+                    "required": []
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "getArticlesTags",
+                "description": "List articles tags\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "fields": {
+                            "type": "string",
+                            "description": ""
+                        }
+                    },
+                    "required": []
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "getArticlesByTag",
+                "description": "Browse articles by tag\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "fields": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "tag": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "q": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "author": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "start_date": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "end_date": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "order_by": {
+                            "type": "string",
+                            "description": "",
+                            "enum": [
+                                "date",
+                                "mal_id",
+                                "views"
+                            ]
+                        },
+                        "sort": {
+                            "type": "string",
+                            "description": "",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "tag"
+                    ]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "getArticlesDetail",
+                "description": "Get articles metadata by MAL ID\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "fields": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "id": {
+                            "type": "integer",
+                            "description": ""
+                        }
+                    },
+                    "required": [
+                        "id"
+                    ]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
                 "name": "getCharactersSearch",
                 "description": "Characters search\n\nSearches the characters catalog using the q, order_by, sort, and letter filters. Supports pagination via page.",
                 "parameters": {
@@ -1321,6 +1504,172 @@
                         "fields": {
                             "type": "string",
                             "description": "Return only the listed top-level fields (comma-separated)."
+                        },
+                        "id": {
+                            "type": "integer",
+                            "description": ""
+                        }
+                    },
+                    "required": [
+                        "id"
+                    ]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "getNews",
+                "description": "Browse locally indexed news\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "fields": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "tag": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "q": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "author": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "start_date": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "end_date": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "order_by": {
+                            "type": "string",
+                            "description": "",
+                            "enum": [
+                                "date",
+                                "mal_id",
+                                "comments"
+                            ]
+                        },
+                        "sort": {
+                            "type": "string",
+                            "description": "",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    },
+                    "required": []
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "getNewsTags",
+                "description": "List news tags\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "fields": {
+                            "type": "string",
+                            "description": ""
+                        }
+                    },
+                    "required": []
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "getNewsByTag",
+                "description": "Browse news by tag\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "fields": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "tag": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "q": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "author": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "page": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": ""
+                        },
+                        "start_date": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "end_date": {
+                            "type": "string",
+                            "description": ""
+                        },
+                        "order_by": {
+                            "type": "string",
+                            "description": "",
+                            "enum": [
+                                "date",
+                                "mal_id",
+                                "comments"
+                            ]
+                        },
+                        "sort": {
+                            "type": "string",
+                            "description": "",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "tag"
+                    ]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "getNewsDetail",
+                "description": "Get news metadata by MAL ID\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "fields": {
+                            "type": "string",
+                            "description": ""
                         },
                         "id": {
                             "type": "integer",
@@ -3025,6 +3374,174 @@
             }
         },
         {
+            "name": "getArticles",
+            "description": "Browse locally indexed articles\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "fields": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "tag": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "q": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "author": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "start_date": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "end_date": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "order_by": {
+                        "type": "string",
+                        "description": "",
+                        "enum": [
+                            "date",
+                            "mal_id",
+                            "views"
+                        ]
+                    },
+                    "sort": {
+                        "type": "string",
+                        "description": "",
+                        "enum": [
+                            "asc",
+                            "desc"
+                        ]
+                    }
+                },
+                "required": []
+            }
+        },
+        {
+            "name": "getArticlesPinned",
+            "description": "Pinned featured articles\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "fields": {
+                        "type": "string",
+                        "description": ""
+                    }
+                },
+                "required": []
+            }
+        },
+        {
+            "name": "getArticlesTags",
+            "description": "List articles tags\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "fields": {
+                        "type": "string",
+                        "description": ""
+                    }
+                },
+                "required": []
+            }
+        },
+        {
+            "name": "getArticlesByTag",
+            "description": "Browse articles by tag\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "fields": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "tag": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "q": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "author": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "start_date": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "end_date": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "order_by": {
+                        "type": "string",
+                        "description": "",
+                        "enum": [
+                            "date",
+                            "mal_id",
+                            "views"
+                        ]
+                    },
+                    "sort": {
+                        "type": "string",
+                        "description": "",
+                        "enum": [
+                            "asc",
+                            "desc"
+                        ]
+                    }
+                },
+                "required": [
+                    "tag"
+                ]
+            }
+        },
+        {
+            "name": "getArticlesDetail",
+            "description": "Get articles metadata by MAL ID\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "fields": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "id": {
+                        "type": "integer",
+                        "description": ""
+                    }
+                },
+                "required": [
+                    "id"
+                ]
+            }
+        },
+        {
             "name": "getCharactersSearch",
             "description": "Characters search\n\nSearches the characters catalog using the q, order_by, sort, and letter filters. Supports pagination via page.",
             "parameters": {
@@ -3698,6 +4215,160 @@
                     "fields": {
                         "type": "string",
                         "description": "Return only the listed top-level fields (comma-separated)."
+                    },
+                    "id": {
+                        "type": "integer",
+                        "description": ""
+                    }
+                },
+                "required": [
+                    "id"
+                ]
+            }
+        },
+        {
+            "name": "getNews",
+            "description": "Browse locally indexed news\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "fields": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "tag": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "q": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "author": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "start_date": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "end_date": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "order_by": {
+                        "type": "string",
+                        "description": "",
+                        "enum": [
+                            "date",
+                            "mal_id",
+                            "comments"
+                        ]
+                    },
+                    "sort": {
+                        "type": "string",
+                        "description": "",
+                        "enum": [
+                            "asc",
+                            "desc"
+                        ]
+                    }
+                },
+                "required": []
+            }
+        },
+        {
+            "name": "getNewsTags",
+            "description": "List news tags\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "fields": {
+                        "type": "string",
+                        "description": ""
+                    }
+                },
+                "required": []
+            }
+        },
+        {
+            "name": "getNewsByTag",
+            "description": "Browse news by tag\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "fields": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "tag": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "q": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "author": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": ""
+                    },
+                    "start_date": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "end_date": {
+                        "type": "string",
+                        "description": ""
+                    },
+                    "order_by": {
+                        "type": "string",
+                        "description": "",
+                        "enum": [
+                            "date",
+                            "mal_id",
+                            "comments"
+                        ]
+                    },
+                    "sort": {
+                        "type": "string",
+                        "description": "",
+                        "enum": [
+                            "asc",
+                            "desc"
+                        ]
+                    }
+                },
+                "required": [
+                    "tag"
+                ]
+            }
+        },
+        {
+            "name": "getNewsDetail",
+            "description": "Get news metadata by MAL ID\n\nMetadata only. Search, filtering and totals cover locally ingested records. Use the original URL to read the full publication.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "fields": {
+                        "type": "string",
+                        "description": ""
                     },
                     "id": {
                         "type": "integer",

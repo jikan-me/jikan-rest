@@ -1,5 +1,17 @@
 # Industry news and featured articles
 
+GET /v4/news and /v4/articles return paginated metadata. Append /{id} for details,
+including available relationships, /tags for the tag directory or /tags/{tag}
+to filter by a tag slug. GET /v4/articles/pinned retains the source order.
+Use the original URL to read each publication. No full body is stored or served.
+
+Listings refresh the first upstream page on demand. Search and totals describe
+the local catalogue. The X-Jikan-Coverage header identifies this scope.
+Search with q, tag, author, start_date or end_date (inclusive UTC dates).
+Sort by date, mal_id, news comments or article views using order_by and sort.
+Articles default to feed order because listings may have no date until detail
+hydration. Use fields for top-level projection. Page size defaults to 25.
+
 ## Operations
 
 For SQL run php artisan jikan:prepare-store after upgrade. MongoDB provisions
@@ -14,6 +26,7 @@ Use a dedicated search prefix for each deployment.
     php artisan indexer:news --id=66771438
     php artisan indexer:articles --resume
     php artisan indexer:news --search-only
+    php artisan catalogue:duplicates
 
 Use --tag with a slug from the directory to backfill a specific tag.
 Use --hydrate with a limit of 1 to 100 to populate missing detail metadata
