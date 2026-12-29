@@ -123,7 +123,7 @@ final class SqlStore implements DocumentStore
         $data = self::normalize($data);
         $data['_id'] ??= substr(hash('sha256', $family.'|'.$identity), 0, 24);
         $terms = [];
-        foreach (['title', 'title_english', 'title_japanese', 'title_synonyms', 'titles', 'name', 'name_kanji', 'nicknames', 'username', 'synopsis'] as $key) {
+        foreach (['title', 'title_english', 'title_japanese', 'title_synonyms', 'titles', 'name', 'name_kanji', 'nicknames', 'username', 'synopsis', 'excerpt'] as $key) {
             if (isset($data[$key])) {
                 foreach (Arr::flatten((array) $data[$key]) as $v) {
                     if (is_string($v)) {
