@@ -105,6 +105,9 @@ final class EditorialIndex
                 $filters[] = 'timestamp'.($ts ? ':' : ' ').$op.$params[$key];
             }
         }
+        if (isset($params['end_date'])) {
+            $filters[] = $ts ? 'timestamp:>0' : 'timestamp > 0';
+        }
         $order = ["$sort:$dir"];
         if ($sort !== 'mal_id') {
             $order[] = 'mal_id:asc';

@@ -110,9 +110,18 @@ final class EditorialCatalogue
             $row = $this->store->find($family, 'mal_id', $id) ?? [];
             unset($row['_id'],$row['id']);
             $patch = array_filter(self::present($item, true), static fn ($value) => $value !== null);
-            if ($kind !== 'detail' && !empty($row['tags']) && empty($patch['tags'])) {
-                unset($patch['tags']);
+            // Tagged and recent listings often expose only a subset of the tags.
+            $tags = array_column($row['tags'] ?? [], null, 'mal_id');
+            foreach ($patch['tags'] ?? [] as $tag) {
+                if (isset($tag['mal_id'])) {
+                    $tags[$tag['mal_id']] = $tag;
+                }
             }
+            if (str_starts_with($kind, 'tag:')) {
+                $slug = substr($kind, 4);
+                $tags[$slug] ??= ['mal_id' => $slug];
+            }
+            $patch['tags'] = array_values($tags);
             $row = array_replace($row, $patch);
             if ($kind === 'detail') {
                 $row['refreshed_at'] = time();

@@ -21,11 +21,16 @@ Use a dedicated search prefix for each deployment.
     php artisan indexer:editorial-tags
     php artisan indexer:news --pages=10
     php artisan indexer:articles --pages=5
+    php artisan indexer:articles --tag=interview --pages=2
+    php artisan indexer:articles --hydrate=10
     php artisan indexer:news --id=66771438
     php artisan indexer:articles --resume
     php artisan indexer:news --search-only
     php artisan catalogue:duplicates
 
+Use --tag with a slug from the directory to backfill a specific tag.
+Use --hydrate with a limit of 1 to 100 to populate missing detail metadata
+in feed order. This can add dates and relationships absent from listings.
 The indexers stop on failure. --resume and --failed retry the pending queue
 starting with the interrupted job. Leave the checkpoint on the same filesystem.
 Backfill stops at the last page reported by the parser. Listing refreshes retain
