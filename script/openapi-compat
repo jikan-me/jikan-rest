@@ -1,80 +1,184 @@
 #!/usr/bin/env python3
-"""Compare the frozen Jikan v4 HTTP surface against an earlier generated spec."""
+"""Compare Jikan's OpenAPI 3.0 GET contract. Exit 1 for drift, 2 for ambiguity."""
 import json
 import sys
+
+VERBS = {'get', 'head', 'put', 'post', 'delete', 'patch', 'options', 'trace'}
+META = {'description', 'title', 'example', 'examples', 'externalDocs', 'deprecated'}
+
+
+def resolve(doc, node, seen=()):
+    if not isinstance(node, dict):
+        raise ValueError('expected an object')
+    if '$ref' not in node:
+        return node
+    ref = node['$ref']
+    if not ref.startswith('#/') or ref in seen:
+        raise ValueError(f'unresolved or cyclic reference {ref}')
+    if node.keys() - META - {'$ref'}:
+        raise ValueError(f'ambiguous siblings of {ref}')
+    target = doc
+    for key in ref[2:].split('/'):
+        target = target[key.replace('~1', '/').replace('~0', '~')]
+    return resolve(doc, target, seen + (ref,))
+
+
+def flatten(doc, node, stack=()):
+    node = resolve(doc, node)
+    if id(node) in stack:
+        raise ValueError('cyclic allOf')
+    result = {}
+    parts = node.get('allOf', [])
+    if 'allOf' in node and (not isinstance(parts, list) or not parts):
+        raise ValueError('invalid allOf')
+    for part in [flatten(doc, p, stack + (id(node),)) for p in parts] + [node]:
+        for key, value in part.items():
+            if key in META or key == 'allOf':
+                continue
+            if key == 'properties':
+                props = result.setdefault(key, {})
+                for name, child in value.items():
+                    if name in props and child != props[name]:
+                        props[name] = {'allOf': [props[name], child]}
+                        continue
+                    props[name] = child
+            elif key == 'required':
+                result.setdefault(key, set()).update(value)
+            elif key in result and result[key] != value:
+                raise ValueError(f'conflicting allOf {key}')
+            else:
+                result[key] = value
+    if 'type' in result and result['type'] not in {'object','array','string','number','integer','boolean','float'}:
+        raise ValueError(f"unknown schema type {result['type']}")
+    if result.get('type') == 'array' and 'items' not in result:
+        raise ValueError('missing array items')
+    if result.get('type') == 'float':
+        # Legacy swagger-php emitted a float pseudo-type for episode scores.
+        result.update(type='number', format='float')
+    return result
 
 
 def compare(base, head):
     issues = []
+    for doc in (base, head):
+        if not isinstance(doc.get('paths'), dict) or not doc['paths']:
+            raise ValueError('invalid paths')
+        def validate(value, location):
+            if isinstance(value, dict):
+                if '$ref' in value:
+                    try:
+                        resolve(doc, value)
+                    except (KeyError, ValueError) as exc:
+                        raise ValueError(f'{location}: {exc}') from exc
+                for name, nested in value.items():
+                    if name not in META:
+                        validate(nested, location + '/' + name)
+            elif isinstance(value, list):
+                for index, item in enumerate(value):
+                    validate(item, f'{location}/{index}')
+        validate(doc, '#')
 
-    def check(old, new, path):
-        for field in ("type", "format", "$ref", "enum", "nullable", "minimum",
-                      "maximum", "maxLength", "minLength", "pattern", "additionalProperties"):
-            if old.get(field) != new.get(field):
-                issues.append(f"{path} changed {field}")
-        if set(old.get("required", [])) != set(new.get("required", [])):
-            issues.append(f"{path} changed required fields")
-        for group in ("allOf", "oneOf", "anyOf"):
-            if len(old.get(group, [])) != len(new.get(group, [])):
-                issues.append(f"{path} changed {group}")
-            for before, after in zip(old.get(group, []), new.get(group, [])):
-                check(before, after, path)
-        if "items" in old:
-            check(old["items"], new.get("items", {}), path+"[]")
-        for key, child in old.get("properties", {}).items():
-            # Array-level properties do not describe JSON array elements.
-            # If moved to items, still enforce their original schema there.
-            if old.get("type") == "array" and key in new.get("items", {}).get("properties", {}):
-                check(child, new["items"]["properties"][key], path+"[]."+key)
-            elif key not in new.get("properties", {}):
-                issues.append(f"{path} lost {key}")
+
+    def check(old, new, path, request=False, stack=()):
+        old, new = resolve(base, old), resolve(head, new)
+        pair = id(old), id(new)
+        if pair in stack:
+            return
+        a, b = flatten(base, old), flatten(head, new)
+        if not a and not request:
+            return
+
+        def issue(field):
+            issues.append(f'{path} {field}')
+        def child(x, y, suffix):
+            check(x, y, path + suffix, request, stack + (pair,))
+
+        # Inputs must accept all old values. Outputs must fit the old domain.
+        narrow, wide = (a, b) if request else (b, a)
+        if wide.get('type') and narrow.get('type') != wide['type']:
+            issue('changed type')
+        if narrow.get('nullable') and not wide.get('nullable'):
+            issue('incompatible nullability')
+        if 'enum' in wide and ('enum' not in narrow or any(x not in wide['enum'] for x in narrow['enum'])):
+            issue('incompatible enum')
+        for field in sorted(wide.get('required', set()) - narrow.get('required', set())):
+            issue(f'incompatible required field {field}')
+        for key in ('minimum', 'minLength', 'minItems', 'minProperties'):
+            if key in wide and (key not in narrow or float(narrow[key]) < float(wide[key])):
+                issue(f'changed {key}')
+        for key in ('maximum', 'maxLength', 'maxItems', 'maxProperties'):
+            if key in wide and (key not in narrow or float(narrow[key]) > float(wide[key])):
+                issue(f'changed {key}')
+        handled = {'properties', 'items', 'required', 'enum', 'type', 'nullable',
+                   'minimum', 'maximum', 'minLength', 'maxLength', 'minItems',
+                   'maxItems', 'minProperties', 'maxProperties'}
+        for key in sorted((a.keys() | b.keys()) - handled):
+            if key in ('anyOf', 'oneOf') and len(a.get(key, [])) == len(b.get(key, [])):
+                for i, (x, y) in enumerate(zip(a[key], b[key])):
+                    child(x, y, f'.{key}[{i}]')
+            elif a.get(key) != b.get(key):
+                issue(f'changed {key}')
+        for key, prop in a.get('properties', {}).items():
+            # Legacy recommendations put url and votes on the array.
+            if a.get('type') == 'array' and key in b.get('items', {}).get('properties', {}):
+                child(prop, b['items']['properties'][key], '[].' + key)
+            elif key not in b.get('properties', {}):
+                issue(f'lost {key}')
             else:
-                check(child, new["properties"][key], path+"."+key)
+                child(prop, b['properties'][key], '.' + key)
+        if 'items' in a or 'items' in b:
+            child(a.get('items', {}), b.get('items', {}), '[]')
 
-    for name, schema in base["components"]["schemas"].items():
-        if name not in head["components"]["schemas"]:
-            issues.append(f"removed schema {name}")
-        else:
-            check(schema, head["components"]["schemas"][name], name)
+    def params(doc, route, op):
+        items = (resolve(doc, p) for p in route.get('parameters', []) + op.get('parameters', []))
+        return {(p['in'], p['name']): p for p in items}
 
-    def params(op):
-        return {(p.get("in"), p.get("name", p.get("$ref"))): p for p in op.get("parameters", [])}
-
-    for path, operations in base["paths"].items():
-        for verb, op in operations.items():
-            if verb not in ("get", "head", "post", "put", "patch", "delete"):
+    for path, route in base['paths'].items():
+        current = head['paths'].get(path, {})
+        for verb in sorted(VERBS & route.keys()):
+            label = f'{verb.upper()} {path}'
+            if not route[verb].get('responses'):
+                raise ValueError(label + ' missing responses')
+            if verb not in current:
+                issues.append(label + ' removed')
                 continue
-            current = head["paths"].get(path, {}).get(verb)
-            if not current:
-                issues.append(f"removed {verb} {path}")
-                continue
-            previous, now = params(op), params(current)
-            for key in previous.keys() - now.keys():
-                issues.append(f"{path} lost parameter {key}")
-            for key, arg in now.items():
-                prior = previous.get(key, {})
-                if arg.get("required") and not prior.get("required"):
-                    issues.append(f"{path} requires {key}")
+            old, new = route[verb], current[verb]
+            if 'requestBody' in old or 'requestBody' in new:
+                raise ValueError(label + ' unsupported request body')
+            before, after = params(base, route, old), params(head, current, new)
+            for key in sorted(before.keys() - after.keys()):
+                issues.append(f'{label} lost parameter {key}')
+            for key, arg in after.items():
+                prior = before.get(key, {})
+                if arg.get('required') and not prior.get('required'):
+                    issues.append(f'{label} requires {key}')
                 if prior:
-                    check(prior.get("schema", {}), arg.get("schema", {}), f"{path} {key}")
-            for code, response in op["responses"].items():
-                if code not in current["responses"]:
-                    issues.append(f"{path} lost status {code}")
+                    check(prior['schema'], arg['schema'], f'{label} {key}', True)
+            for code, response in old['responses'].items():
+                if code not in new['responses']:
+                    issues.append(f'{label} lost status {code}')
                     continue
-                changed = current["responses"][code]
-                if response.get("$ref") != changed.get("$ref"):
-                    issues.append(f"{path} changed response reference {code}")
-                for media, body in response.get("content", {}).items():
-                    if media not in changed.get("content", {}):
-                        issues.append(f"{path} lost {media}")
+                content = resolve(head, new['responses'][code]).get('content', {})
+                for media, body in resolve(base, response).get('content', {}).items():
+                    if media not in content:
+                        issues.append(f'{label} lost {media}')
                     else:
-                        check(body.get("schema", {}), changed["content"][media].get("schema", {}), path)
+                        check(body.get('schema', {}), content[media].get('schema', {}), f'{label} {code} {media}')
+    for name in base.get('components', {}).get('schemas', {}):
+        if name not in head.get('components', {}).get('schemas', {}):
+            issues.append(f'removed schema {name}')
     return issues
 
 
-if __name__ == "__main__":
-    old, new = (json.load(open(path)) for path in sys.argv[1:])
-    errors = compare(old, new)
-    print(*errors, sep="\n")
+if __name__ == '__main__':
+    try:
+        with open(sys.argv[1]) as left, open(sys.argv[2]) as right:
+            old, new = json.load(left), json.load(right)
+        errors = compare(old, new)
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError, OSError, RecursionError) as exc:
+        print(f'Unresolved contract: {exc}', file=sys.stderr)
+        sys.exit(2)
+    for error in errors:
+        print(error)
     print(f"{len(old['paths'])} paths checked, {len(errors)} compatibility findings")
     sys.exit(bool(errors))
