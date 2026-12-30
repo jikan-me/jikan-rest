@@ -1033,12 +1033,6 @@ parameters:
 			path: app/Repositories/DefaultAnimeRepository.php
 
 		-
-			message: '#^Parameter \#1 \$sql of method Illuminate\\Database\\Query\\Builder\:\:whereRaw\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|literal\-string, array\{''\$or''\: array\{array\{premiered\: string\}, array\{premiered\: null, ''aired\.string''\: array\{''\$nin''\: array\{non\-falsy\-string\}\}, ''aired\.from''\: array\{''\$gte''\: string, ''\$lte''\: string\}\}, array\{''aired\.from''\: array\{''\$lte''\: string\}, ''aired\.to''\: null, episodes\: null, airing\: true\}, array\{''aired\.from''\: array\{''\$lte''\: string\}, ''aired\.to''\: array\{''\$gte''\: string\}, airing\: true\}, array\{''\$expr''\: array\{''\$and''\: array\{array\{''\$lte''\: array\{array\{''\$dateDiff''\: array\{startDate\: array\{''\$dateFromString''\: array\{dateString\: ''\$aired\.from''\}\}, endDate\: MongoDB\\BSON\\UTCDateTime, unit\: ''month''\}\}, 3\}\}, array\{''\$gt''\: array\{array\{''\$dateDiff''\: array\{startDate\: array\{''\$dateFromString''\: array\{dateString\: ''\$aired\.from''\}\}, endDate\: MongoDB\\BSON\\UTCDateTime, unit\: ''month''\}\}, 0\}\}\}\}, ''aired\.to''\: null, episodes\: array\{''\$gte''\: 14\}, airing\: true\}\}\|array\{array\{premiered\: string\}, array\{premiered\: null, ''aired\.string''\: array\{''\$nin''\: array\{non\-falsy\-string\}\}, ''aired\.from''\: array\{''\$gte''\: string, ''\$lte''\: string\}\}\}, type\?\: string\}\|array\{''aired\.from''\: array\{''\$gte''\: string, ''\$lte''\: string\}, ''aired\.string''\: array\{''\$nin''\: array\{non\-falsy\-string\}\}, type\?\: string\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/DefaultAnimeRepository.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Contracts\\Database\\Query\\Builder\:\:exceptItemsWithAdultRating\(\)\.$#'
 			identifier: method.notFound
 			count: 1

@@ -99,6 +99,9 @@ final class AiManifestService
                 if (!is_array($param)) {
                     continue;
                 }
+                if (isset($param['$ref']) && str_starts_with($param['$ref'], '#/components/parameters/')) {
+                    $param = $spec['components']['parameters'][basename($param['$ref'])] ?? [];
+                }
                 $key = (string) Arr::get($param, 'name', '');
                 if ($key === '') {
                     continue;

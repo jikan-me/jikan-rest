@@ -36,7 +36,7 @@ class ScoutBuilderMixin
             $rawResults = $engine->paginate($this, $perPage, $page);
             $found = (int) $engine->getTotalCount($rawResults);
 
-            $results = $this->model->newCollection($engine->map($this, $rawResults, $this->model)->values()->all());
+            $results = $this->model->newCollection($engine->map($this, $rawResults, $this->model)->uniqueStrict(fn ($item) => $item->getAttribute('mal_id') ?? $item->getKey())->values()->all());
 
             return Container::getInstance()->makeWith(LengthAwarePaginator::class, [
                 'items' => $results,

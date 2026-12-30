@@ -4,9 +4,14 @@
 
 namespace Tests\Integration;
 
+use App\Contracts\CachedScraperService;
+use App\Dto\QueryAnimeReviewsCommand;
+use App\Features\QueryAnimeReviewsHandler;
 use App\Storage\DocumentStore;
+use App\Support\CachedData;
 use App\Testing\ScoutFlush;
 use App\Testing\SyntheticMongoDbTransaction;
+use Illuminate\Http\Request;
 use Tests\TestCase;
 
 class ReviewsControllerTest extends TestCase
@@ -242,5 +247,13 @@ class ReviewsControllerTest extends TestCase
                     ],
                 ],
             ]);
+    }
+
+    public function testRecentPageReachesTheScraper(): void
+    {
+        $cache = $this->mock(CachedScraperService::class);
+        $cache->shouldReceive('findList')->once()->with(\Mockery::type('string'), \Mockery::type(\Closure::class), 3)->andReturn(CachedData::fromArray(['results' => []]));
+        $handler = new QueryAnimeReviewsHandler($cache);
+        $handler->handle(QueryAnimeReviewsCommand::fromRequest(Request::create('/v4/reviews/anime?page=3')));
     }
 }
