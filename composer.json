@@ -91,7 +91,7 @@
         "sort-packages": true,
         "optimize-autoloader": true,
         "platform": {
-            "php": "8.4.27"
+            "php": "8.4.29"
         },
         "allow-plugins": {
             "php-http/discovery": true

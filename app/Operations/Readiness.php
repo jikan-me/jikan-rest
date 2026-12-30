@@ -39,19 +39,19 @@ final class Readiness
                 $keys[] = 'SQL connection or version';
             }
 
-            return $keys;
-        }
-        if (config('database.default') !== 'mongodb') {
-            $keys[] = 'DB_CONNECTION';
-        }
-        if (blank(config('database.connections.mongodb.database'))) {
-            $keys[] = 'DB_DATABASE';
-        }
-        if (blank(config('jikan.db_host'))) {
-            $keys[] = 'DB_HOST';
-        }
-        if (!self::port(config('jikan.db_port'))) {
-            $keys[] = 'DB_PORT';
+        } else {
+            if (config('database.default') !== 'mongodb') {
+                $keys[] = 'DB_CONNECTION';
+            }
+            if (blank(config('database.connections.mongodb.database'))) {
+                $keys[] = 'DB_DATABASE';
+            }
+            if (blank(config('jikan.db_host'))) {
+                $keys[] = 'DB_HOST';
+            }
+            if (!self::port(config('jikan.db_port'))) {
+                $keys[] = 'DB_PORT';
+            }
         }
         if (!isset(config('cache.stores')[config('cache.default')])) {
             $keys[] = 'CACHE_STORE';

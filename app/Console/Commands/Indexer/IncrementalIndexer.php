@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\Indexer;
 
+use App\Support\IndexerHttp;
 use Illuminate\Console\Command;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
@@ -112,7 +113,7 @@ class IncrementalIndexer extends Command
             $id = $ids[$i];
             $this->info('Indexing/Updating '.($i + 1)."/$count $media [MAL ID: $id]");
             try {
-                $response = Http::timeout(60)->get(rtrim(config('app.url'), '/')."/v4/$media/$id");
+                $response = app(IndexerHttp::class)->get(rtrim(config('app.url'), '/')."/v4/$media/$id", 60);
                 $done = $response->status() === 404 || ($response->ok() && (int) $response->json('data.mal_id') === $id);
             } catch (ConnectionException) {
                 $done = false;

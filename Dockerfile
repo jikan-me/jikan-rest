@@ -7,11 +7,10 @@
 # not satisfy the project's composer platform requirements (php ^8.4.4,
 # mongodb/laravel-mongodb ^5 needs the modern MongoDB driver).
 #
-#   - Base: php:8.4.27-cli-alpine — Octane/Swoole workers are *CLI* processes,
+#   - Base: php:8.4.29-cli-alpine — Octane/Swoole workers are *CLI* processes,
 #     not php-fpm, so the CLI variant is the correct runtime. Pinned to the
-#     patch release (8.4.27 fixes GHSA-w8hw-w9fx-j79w / GHSA-6wmf-4rv5-p3rp) so
-#     builds are reproducible; composer.json pins "config.platform.php" to the
-#     same 8.4.27. Bump both together.
+#     patch release used by the audited image. Keep the runtime and
+#     composer.json config.platform.php in sync.
 #   - ext-swoole, ext-mongodb and ext-brotli via pecl (recent stable; swoole is
 #     the Octane server, brotli backs the CompressResponse middleware), plus
 #     pcntl + sockets + opcache. Swoole is built with its PECL defaults
@@ -48,7 +47,8 @@ RUN composer install -n --no-dev --no-interaction --no-progress \
 #################################
 # 2) Application image          #
 #################################
-FROM php:8.4.27-cli-alpine AS runtime
+FROM php:8.4.29-cli-alpine AS runtime
+RUN apk upgrade --no-cache zlib
 
 # --- PHP extensions ---------------------------------------------------------
 # $PHPIZE_DEPS is provided by the official image (build toolchain for pecl).
@@ -133,7 +133,8 @@ RUN COMPOSER=composer.sql.json composer install --no-dev --no-scripts --prefer-d
 COPY . .
 RUN COMPOSER=composer.sql.json composer dump-autoload --no-dev --no-scripts -o --ignore-platform-reqs && chmod +x docker-entrypoint.sh
 
-FROM php:8.4.27-cli-alpine AS edge
+FROM php:8.4.29-cli-alpine AS edge
+RUN apk upgrade --no-cache zlib
 RUN apk add --no-cache brotli-libs libstdc++ ca-certificates && addgroup -g 10001 jikanapi && adduser -D -H -G jikanapi -u 10001 jikanapi && mkdir /data && chown jikanapi /data
 COPY --from=runtime /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
 COPY --from=runtime /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/

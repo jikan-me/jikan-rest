@@ -42,7 +42,7 @@ jobs:
         env:
           IMAGE_TAG: ${{ inputs.image_tag }}
         run: |
-          if [[ "$IMAGE_TAG" == latest || "$IMAGE_TAG" =~ ^v?[0-9]+(\.[0-9]+){1,2}$ ]]; then
+          if [[ ! "$IMAGE_TAG" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ || "$IMAGE_TAG" == latest || "$IMAGE_TAG" =~ ^v?[0-9]+(\.[0-9]+){1,2}$ ]]; then
             echo "::error::'$IMAGE_TAG' is reserved for tag-triggered releases; pick e.g. nightly-$(date +%Y%m%d)"
             exit 1
           fi
@@ -109,6 +109,12 @@ jobs:
       - name: Transform platform value
         id: platform_transform
         run: echo "platform=$(echo '${{ matrix.platform }}' | sed 's/\//_/g')" >> $GITHUB_OUTPUT
+
+      - name: Audit the exact per-platform digest before tagging
+        uses: ./.github/actions/image-audit
+        with:
+          image: registry:${{ env.REGISTRY_IMAGE }}@${{ steps.build.outputs.digest }}
+          platform: ${{ steps.platform_transform.outputs.platform }}
 
       - name: Upload digest
         uses: actions/upload-artifact@v4

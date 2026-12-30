@@ -1,0 +1,35 @@
+name: Audit deployment image
+description: Produce an SPDX inventory and scan it before promotion
+inputs:
+  image:
+    description: Local image or registry digest
+    required: true
+  platform:
+    description: Artifact suffix
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+      with:
+        image: ${{ inputs.image }}
+        format: spdx-json
+        output-file: inventory.spdx.json
+        upload-artifact: false
+        upload-release-assets: false
+    - uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+      with:
+        sbom: inventory.spdx.json
+        output-format: json
+        output-file: vulnerabilities.json
+        severity-cutoff: critical
+        only-fixed: true
+        fail-build: true
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: image-audit-${{ inputs.platform }}
+        path: |
+          inventory.spdx.json
+          vulnerabilities.json
+        if-no-files-found: error

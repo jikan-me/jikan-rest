@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands\Indexer;
 
+use App\Support\IndexerHttp;
+
 /**
  * HTTP GET for indexer commands with a bounded wait.
  *
@@ -34,6 +36,14 @@ trait FetchesWithTimeout
      */
     private function httpGet(string $url): string
     {
+        if (preg_match('~^https?://~i', $url)) {
+            $response = app(IndexerHttp::class)->get($url, $this->fetchTimeout());
+            if (!$response->successful()) {
+                throw new \RuntimeException('Indexer HTTP status '.$response->status());
+            }
+
+            return $response->body();
+        }
         $body = @file_get_contents($url, false, $this->fetchContext());
         if ($body === false) {
             $reason = error_get_last()['message'] ?? 'request failed';

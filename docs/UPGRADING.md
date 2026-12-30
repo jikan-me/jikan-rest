@@ -47,7 +47,7 @@ upgrade. Plan a fresh image/environment rather than an in-place `composer update
     `CACHE_BYPASS_TOKEN`, and the RoadRunner tuning vars `RR_MAX_WORKER_MEMORY`,
     `RR_MAX_REQUEST_SIZE_MB`, `JIKAN_QUEUE_WORKER_PROCESS_NUM`.
   - `MICROCACHING_EXPIRE` default in `.env.dist` is `60` (was `5`).
-- **Docker image.** Rebuilt on `php:8.4.27-cli-alpine` with `ext-swoole` (was
+- **Docker image.** Rebuilt on `php:8.4.29-cli-alpine` with `ext-swoole` (was
   `php:8.1.27-bullseye` + RoadRunner 2.12.3) and runs as the non-root `jikanapi` user. `docker-compose.yml` builds the image locally
   (`jikan-rest:local`) instead of pulling `jikanme/jikan-rest`.
   - The entrypoint generates an `APP_KEY` when none is set (set `APP_KEY`/`APP_KEY__FILE` in
@@ -230,3 +230,9 @@ Zero leaves the shared directive unset. Cache by full query string and
 respect Vary. Authenticated, cookie-bearing and fallback responses bypass
 shared storage. If-None-Match takes precedence over If-Modified-Since.
 Date validation requires a known modification time.
+
+### P8 indexing and release checks
+
+Read [the reliability review](P8-REVIEW.md) before enabling concurrent workers.
+Set the same INDEX_WORKERS value and shared cache on each host. Previously
+saved item cursors can replay the last attempted ID once on upgrade.

@@ -24,7 +24,7 @@ final class JikanDoctor extends Command
             try {
                 $pending = Readiness::pending();
             } catch (Throwable) {
-                $failed[] = 'mongodb';
+                $failed[] = config('database.default');
             }
             try {
                 Cache::get('jikan.doctor.probe');
