@@ -8,7 +8,7 @@ the P10 rehearsal. The list below preserves each original diagnostic.
 | --- | ---: | --- |
 | Reordered allOf | 117 | 46 references, 46 types, 21 data keys and two pairs of type/start_year. Equivalent after composition, including user favorites and paginated lists. |
 | Anime response enums | 6 | Two sets of type/enum/allOf. Corrected anime and anime_full to include CM, PV and TV Special from anime_types. These are existing labels. V4ContractTest verifies schema and HTTP results. |
-| Anime query enum | 3 | Documentation correction. The old generated spec used display labels. Both versions of AnimeTypeEnum and the search/top DTOs use lowercase query keys including tv_special. |
+| Anime query enum | 3 | Preserved display labels and lowercase keys. Search and top anime normalize TV Special to tv_special before validation. V4ContractTest exercises both endpoints. |
 | Recent reviews | 2 | Additive documentation. Previously empty response schemas now describe pagination and data. |
 | Nullable fields | 50 | Wider documented domains. See Rc1NullSafetyTest, Rc2NullTotalsTest and the parser migration notes in UPGRADING.md. Treat nullable values as a consumer compatibility risk. |
 
@@ -24,7 +24,7 @@ response enum at nine operations. Compare to the original master anime_types
 to verify those values were already documented. Do not waive future enum drift.
 
 Against master, resolving references exposes 149 nullable response locations
-(including 102 URL occurrences) and two query enum differences. These counts
+(including 102 URL occurrences). Both query enum differences are resolved. These counts
 are operation occurrences and overlap the original diagnostics. The legacy
 episode score float pseudo-type now uses number with format float and the same
 1 to 5 bounds. Review clients that assume non-null fields or integral score

@@ -52,6 +52,12 @@ class Compatibility(unittest.TestCase):
             self.assertTrue(compare(original, changed))
         self.assertTrue(compare(spec({}), original))
 
+    def test_array_properties_moved_to_items(self):
+        old = spec({'type': 'array', 'properties': {'votes': {'type': 'integer'}}, 'items': {'type': 'object'}})
+        current = spec({'type': 'array', 'items': {'type': 'object', 'properties': {'votes': {'type': 'integer'}}}})
+        self.assertFalse(compare(old, current))
+        self.assertTrue(compare(old, spec({'type': 'array', 'items': {'type': 'object'}})))
+
     def test_invalid(self):
         for schema in [{'$ref': '#/missing'}, {'$ref': 'external'}, {'type': 'array'}, {'allOf': []}]:
             with self.assertRaises(ValueError):

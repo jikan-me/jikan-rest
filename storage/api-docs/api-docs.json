@@ -5406,7 +5406,16 @@
                     "music",
                     "cm",
                     "pv",
-                    "tv_special"
+                    "tv_special",
+                    "TV",
+                    "OVA",
+                    "Movie",
+                    "Special",
+                    "ONA",
+                    "Music",
+                    "CM",
+                    "PV",
+                    "TV Special"
                 ]
             },
             "anime_types": {
