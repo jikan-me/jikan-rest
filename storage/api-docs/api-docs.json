@@ -6320,7 +6320,10 @@
                             "Movie",
                             "Special",
                             "ONA",
-                            "Music"
+                            "Music",
+                            "CM",
+                            "PV",
+                            "TV Special"
                         ]
                     },
                     "source": {
@@ -6623,7 +6626,10 @@
                             "Movie",
                             "Special",
                             "ONA",
-                            "Music"
+                            "Music",
+                            "CM",
+                            "PV",
+                            "TV Special"
                         ]
                     },
                     "source": {
