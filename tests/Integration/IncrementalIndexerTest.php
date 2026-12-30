@@ -4,6 +4,7 @@
 
 namespace Tests\Integration;
 
+use App\Console\Commands\Indexer\Checkpoint;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -80,5 +81,35 @@ class IncrementalIndexerTest extends TestCase
         $this->assertSame('[3,4]', Storage::get($base.'_failed.json'));
         $this->assertSame($raw, Storage::get($base.'.json'));
         Storage::assertMissing($base.'_resume.save');
+    }
+
+    public function testNormalRunRecoversInsteadOfReplacingPendingSnapshot(): void
+    {
+        Storage::fake();
+        Http::preventStrayRequests();
+        Http::fake(['*/anime/9' => Http::response([], 404)]);
+        Storage::put('indexer/incremental/anime.json.tmp', '{"sfw":[8,9],"nsfw":[]}');
+        Storage::put('indexer/incremental/anime_resume.save', '1');
+        $this->artisan('indexer:incremental anime')->assertSuccessful();
+        Http::assertSentCount(1);
+        Storage::assertMissing('indexer/incremental/anime.json.tmp');
+    }
+
+    public function testShardLocksExcludeDuplicateAndAggregateWriters(): void
+    {
+        Storage::fake();
+        $first = new Checkpoint('harvest', 0);
+        $second = new Checkpoint('harvest', 1);
+        foreach ([0, null] as $id) {
+            try {
+                new Checkpoint('harvest', $id);
+                self::fail('Conflicting writer acquired lock');
+            } catch (\RuntimeException $e) {
+                self::assertStringContainsString('Cannot lock checkpoint', $e->getMessage());
+            }
+        }
+        unset($first,$second);
+        $merge = new Checkpoint('harvest');
+        Storage::assertExists('indexer/locks/harvest.lock');
     }
 }

@@ -58,9 +58,16 @@ final class SqlStore implements DocumentStore
         $this->query($family)->where($field, '<', $before)->delete();
     }
 
-    public function scan(string $family): iterable
+    public function scan(string $family, bool $freshnessOnly = false): iterable
     {
-        foreach ($this->db->table('jikan_documents')->where('family', $family)->orderBy('identity')->cursor() as $row) {
+        $query = $this->db->table('jikan_documents')->where('family', $family);
+        if ($freshnessOnly) {
+            $query->select('identity')->selectRaw($this->pg()
+                ? "json_build_object('mal_id',payload->'mal_id','modifiedAt',payload->'modifiedAt','updated_at',payload->'updated_at') AS payload"
+                : "json_object('mal_id',json_extract(payload,'$.mal_id'),'modifiedAt',json_extract(payload,'$.modifiedAt'),'updated_at',json_extract(payload,'$.updated_at')) AS payload");
+        }
+        $rows = $freshnessOnly ? $query->lazyById(500, 'identity') : $query->orderBy('identity')->cursor();
+        foreach ($rows as $row) {
             yield self::decode($row->payload);
         }
     }

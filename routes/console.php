@@ -37,3 +37,9 @@ if (in_array(config('scout.reconcile'), ['audit', 'repair'], true)) {
 if (config('jikan.metrics_token')) {
     Schedule::command('metrics:catalogue')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 }
+
+if (config('jikan.recover_incremental')) {
+    foreach (['anime', 'manga'] as $media) {
+        Schedule::command("indexer:incremental $media --resume")->everyFifteenMinutes()->withoutOverlapping(30)->onOneServer()->runInBackground();
+    }
+}

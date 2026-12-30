@@ -3,7 +3,6 @@
 namespace App\Console\Commands\Indexer;
 
 use Illuminate\Support\Facades\Storage;
-use RuntimeException;
 
 /** One writer per shard. A single unsharded retry can drain all finished shards. */
 final class RetryLedger
@@ -68,8 +67,6 @@ final class RetryLedger
     private function save(string $path): void
     {
         $json = json_encode(array_keys($this->pending[$path]), JSON_THROW_ON_ERROR);
-        if (!Storage::put($path, $json)) {
-            throw new RuntimeException("Cannot persist retries to {$path}");
-        }
+        Checkpoint::write($path, $json);
     }
 }

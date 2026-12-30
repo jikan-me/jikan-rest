@@ -54,9 +54,13 @@ final class MongoStore implements DocumentStore
         $this->collection($family)->deleteMany([$field => ['$lt' => $before]]);
     }
 
-    public function scan(string $family): iterable
+    public function scan(string $family, bool $freshnessOnly = false): iterable
     {
-        foreach ($this->collection($family)->find([], ['sort' => ['_id' => 1], 'batchSize' => 250]) as $row) {
+        $options = ['sort' => ['_id' => 1], 'batchSize' => 250];
+        if ($freshnessOnly) {
+            $options['projection'] = ['_id' => 0, 'mal_id' => 1, 'modifiedAt' => 1, 'updated_at' => 1];
+        }
+        foreach ($this->collection($family)->find([], $options) as $row) {
             yield (array) $row;
         }
     }

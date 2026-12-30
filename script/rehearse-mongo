@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Restore a trusted local catalogue to a separate disposable mongod.
+set -euo pipefail
+umask 077
+source_db=${1:?provide the local source database}
+port=${2:?provide a separate local mongod port}
+source_port=${3:-27017}
+[[ $source_port =~ ^[1-9][0-9]{0,4}$ && $source_port -le 65535 && $source_port != "$port" ]] || exit 2
+[[ $source_db =~ ^[a-zA-Z_][a-zA-Z_0-9]{0,61}$ && $port =~ ^[1-9][0-9]{0,4}$ && $port != 27017 && $port -le 65535 ]] || exit 2
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+archive="$(dirname "$0")/database-archive"
+target="rehearsal_$(python3 -c 'import uuid;print(uuid.uuid4().hex)')"
+inventory() {
+  mongosh --quiet --port "$1" "$2" --eval '
+    const names = db.getCollectionInfos({type:"collection"}).map(c=>c.name).sort()
+    if (!names.length) quit(1)
+    print(JSON.stringify(names.map(n=>{
+      const c=db.getCollection(n)
+      return [n,c.countDocuments({}),c.getIndexes().map(({name,key,unique,sparse,expireAfterSeconds,partialFilterExpression})=>JSON.stringify([name,key,unique,sparse,expireAfterSeconds,partialFilterExpression])).sort()]
+    })))'
+}
+echo "Disposable restore destination $target on port $port"
+inventory "$source_port" "$source_db" >"$tmp/before"
+file=$("$archive" backup mongodb "$source_db" "$tmp" --mongo-port "$source_port")
+"$archive" restore mongodb "$target" "$file" --mongo-port "$port"
+inventory "$port" "$target" >"$tmp/after"
+cmp "$tmp/before" "$tmp/after"
+python3 - "$tmp/after" <<'PY'
+import json,sys
+with open(sys.argv[1]) as stream:
+    rows=json.load(stream)
+print(f"Matched {len(rows)} collections, {sum(r[1] for r in rows)} documents by count and {sum(len(r[2]) for r in rows)} indexes")
+PY

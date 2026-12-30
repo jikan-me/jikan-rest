@@ -73,6 +73,7 @@ class ItemsIndexer extends Command
 
             return self::FAILURE;
         }
+        $guard = new Checkpoint("items-$key", $shards === 1 ? null : $shard);
         $fromHarvest = $source === 'harvest'
             || ($source === 'auto' && in_array($family, ['character', 'people'], true));
 
@@ -158,7 +159,7 @@ class ItemsIndexer extends Command
             }
 
             if (!$failed) {
-                Storage::put($savePath, (string) ($i + 1));
+                Checkpoint::write($savePath, (string) ($i + 1));
             }
             sleep($delay);
         }
@@ -183,7 +184,7 @@ class ItemsIndexer extends Command
         $ids = $decoded['ids'] ?? array_merge($decoded['sfw'] ?? [], $decoded['nsfw'] ?? []);
         $ids = array_values(array_unique(array_map('intval', (array) $ids)));
         sort($ids, SORT_NUMERIC);
-        Storage::put("indexer/{$key}_mal_id.json", json_encode($ids, JSON_THROW_ON_ERROR));
+        Checkpoint::write("indexer/{$key}_mal_id.json", json_encode($ids, JSON_THROW_ON_ERROR));
 
         return $ids;
     }

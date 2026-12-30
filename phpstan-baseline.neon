@@ -49,12 +49,6 @@ parameters:
 			path: app/Club.php
 
 		-
-			message: '#^Parameter \#2 \$contents of static method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:put\(\) expects Illuminate\\Http\\File\|Illuminate\\Http\\UploadedFile\|Psr\\Http\\Message\\StreamInterface\|resource\|string, int given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Console/Commands/Indexer/AnimeIndexer.php
-
-		-
 			message: '#^Method App\\Console\\Commands\\Indexer\\AnimeScheduleIndexer\:\:handle\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -65,18 +59,6 @@ parameters:
 			identifier: catch.neverThrown
 			count: 1
 			path: app/Console/Commands/Indexer/CurrentSeasonIndexer.php
-
-		-
-			message: '#^Parameter \#2 \$contents of static method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:put\(\) expects Illuminate\\Http\\File\|Illuminate\\Http\\UploadedFile\|Psr\\Http\\Message\\StreamInterface\|resource\|string, int given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Console/Commands/Indexer/MangaIndexer.php
-
-		-
-			message: '#^Parameter \#2 \$contents of static method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:put\(\) expects Illuminate\\Http\\File\|Illuminate\\Http\\UploadedFile\|Psr\\Http\\Message\\StreamInterface\|resource\|string, int given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Console/Commands/Indexer/ProducersIndexer.php
 
 		-
 			message: '#^Method App\\Contracts\\AnimeRepository\:\:excludeKidsItems\(\) has parameter \$builder with no type specified\.$#'
