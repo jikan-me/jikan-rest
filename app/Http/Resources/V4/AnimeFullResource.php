@@ -33,7 +33,7 @@ use OpenApi\Attributes as OA;
             deprecated: true,
             items: new OA\Items(type: 'string'),
         ),
-        new OA\Property(property: 'type', type: 'string', enum: ['TV', 'OVA', 'Movie', 'Special', 'ONA', 'Music'], description: 'Anime Type', nullable: true),
+        new OA\Property(property: 'type', type: 'string', enum: ['TV', 'OVA', 'Movie', 'Special', 'ONA', 'Music', 'CM', 'PV', 'TV Special'], description: 'Anime Type', nullable: true),
         new OA\Property(property: 'source', type: 'string', description: 'Original Material/Source adapted from', nullable: true),
         new OA\Property(property: 'episodes', type: 'integer', description: 'Episode count', nullable: true),
         new OA\Property(property: 'status', type: 'string', enum: ['Finished Airing', 'Currently Airing', 'Not yet aired'], description: 'Airing status', nullable: true),

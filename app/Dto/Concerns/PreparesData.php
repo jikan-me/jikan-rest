@@ -2,6 +2,7 @@
 
 namespace App\Dto\Concerns;
 
+use App\Enums\AnimeTypeEnum;
 use Spatie\LaravelData\Support\DataConfig;
 use Spatie\LaravelData\Support\DataProperty;
 
@@ -39,6 +40,14 @@ trait PreparesData
             $propertyRawName = $property->inputMappedName ?? $property->name;
             if ($properties->has($propertyRawName)) {
                 $propertyVal = $properties->get($propertyRawName);
+                // Older v4 clients generate type filters from the response labels.
+                if ($propertyRawName === 'type' && is_string($propertyVal)
+                    && $property->type->acceptsType(AnimeTypeEnum::class)) {
+                    $key = array_search($propertyVal, AnimeTypeEnum::toArray(), true);
+                    if ($key !== false) {
+                        $propertyVal = $key;
+                    }
+                }
                 if ($property->type->acceptsType('bool')) {
                     if ($propertyVal === 'true') {
                         $propertyVal = true;

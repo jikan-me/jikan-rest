@@ -10,6 +10,25 @@ final class EngineParityTest extends TestCase
 {
     use SyntheticMongoDbTransaction;
 
+    public function testAnimeResponseLabel(): void
+    {
+        if (!in_array(config('scout.driver'), ['typesense', 'meilisearch'], true)) {
+            $this->markTestSkipped('External engine job');
+        }
+        $q = 'contract'.bin2hex(random_bytes(5));
+        $anime = Anime::factory()->createOne(['mal_id' => 88004, 'title' => $q, 'type' => 'TV Special', 'approved' => true]);
+        $anime->searchable();
+        $path = '/v4/anime?q='.$q;
+        for ($i = 0; $i < 40; $i++) {
+            if ($this->getJson($path)->assertOk()->json('data.0.mal_id') === 88004) {
+                break;
+            }
+            usleep(250000);
+        }
+        $this->getJson($path)->assertOk()->assertJsonPath('data.0.type', 'TV Special')
+            ->assertJsonStructure(['pagination' => ['current_page', 'has_next_page']]);
+    }
+
     public function testSharedFilters(): void
     {
         if (!in_array(config('scout.driver'), ['typesense', 'meilisearch'], true)) {
