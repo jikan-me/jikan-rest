@@ -119,7 +119,10 @@ def compare(base, head):
             elif a.get(key) != b.get(key):
                 issue(f'changed {key}')
         for key, prop in a.get('properties', {}).items():
-            if key not in b.get('properties', {}):
+            # Legacy recommendations put url and votes on the array.
+            if a.get('type') == 'array' and key in b.get('items', {}).get('properties', {}):
+                child(prop, b['items']['properties'][key], '[].' + key)
+            elif key not in b.get('properties', {}):
                 issue(f'lost {key}')
             else:
                 child(prop, b['properties'][key], '.' + key)
